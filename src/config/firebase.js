@@ -1,5 +1,6 @@
 import { initializeApp, getApps } from 'firebase/app'
 import { getAuth } from 'firebase/auth'
+import { getFirestore } from 'firebase/firestore'
 
 /**
  * Firebase is initialised from VITE_FIREBASE_* env vars.
@@ -24,16 +25,19 @@ export const useMockAuth =
 
 let app = null
 let auth = null
+let db = null
 
 if (!useMockAuth) {
   try {
     app = getApps()[0] ?? initializeApp(firebaseConfig)
     auth = getAuth(app)
+    db = getFirestore(app)
   } catch (err) {
     console.error('[Smart LPG] Firebase failed to initialise. Falling back to mock auth.', err)
     app = null
     auth = null
+    db = null
   }
 }
 
-export { app, auth }
+export { app, auth, db }

@@ -13,8 +13,10 @@ import UsageChart from '../components/dashboard/UsageChart'
 import WeightBreakdownCard from '../components/dashboard/WeightBreakdownCard'
 import { useAuth } from '../hooks/useAuth'
 import { useCylinderData } from '../hooks/useCylinderData'
+import { useLiveDevice } from '../hooks/useLiveDevice'
 import { useNow } from '../hooks/useNow'
 import { formatTimeAgo } from '../utils/formatters'
+import { READING_SOURCE } from '../utils/liveReading'
 import { CYLINDER_STATUS, deriveCylinderMetrics } from '../utils/lpgCalculations'
 
 function RefreshIndicator({ lastUpdated, refreshing, onRefresh, now }) {
@@ -36,14 +38,30 @@ function RefreshIndicator({ lastUpdated, refreshing, onRefresh, now }) {
   )
 }
 
+function SourceBadge({ source, mqttConnection }) {
+  const live = source === READING_SOURCE.MQTT
+  return (
+    <span
+      title={`MQTT: ${mqttConnection}`}
+      className={`ml-2 rounded px-1.5 py-0.5 text-xs font-medium ${live ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-200/70 text-slate-600'}`}
+    >
+      {live ? 'Live · MQTT' : 'Firestore'}
+    </span>
+  )
+}
+
 export default function Dashboard() {
   const { user } = useAuth()
-  const { data, loading, refreshing, error, lastUpdated, refresh } = useCylinderData()
+  const live = useLiveDevice()
+  const { data, loading: dataLoading, refreshing, error: dataError, lastUpdated, refresh } = useCylinderData()
   const now = useNow()
   // Dismissal is per severity level, so escalating from Low → Critical shows the banner again.
   const [dismissedLevel, setDismissedLevel] = useState(null)
 
-  const metrics = data ? deriveCylinderMetrics(data.snapshot, data.usage, now) : null
+  const snapshot = live.snapshot
+  const loading = live.loading || dataLoading
+  const error = live.error ?? dataError
+  const metrics = snapshot && data ? deriveCylinderMetrics(snapshot, data.usage, now) : null
   const bannerLevel = metrics?.isLow ? (metrics.status === CYLINDER_STATUS.CRITICAL ? 'critical' : 'low') : null
 
   return (
@@ -52,16 +70,17 @@ export default function Dashboard() {
           <div>
             <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">Cylinder overview</h1>
             <p className="mt-1 text-sm text-slate-600">
-              {data ? data.snapshot.label : 'Loading cylinder…'}
+              {snapshot ? snapshot.label : 'Loading cylinder…'}
+              {live.source && <SourceBadge source={live.source} mqttConnection={live.mqttConnection} />}
               {user?.isMock && <span className="ml-2 rounded bg-slate-200/70 px-1.5 py-0.5 text-xs font-medium text-slate-600">Demo data</span>}
             </p>
           </div>
           {data && <RefreshIndicator lastUpdated={lastUpdated} refreshing={refreshing} onRefresh={refresh} now={now} />}
         </div>
 
-        {loading && !data && <DashboardSkeleton />}
+        {loading && !metrics && <DashboardSkeleton />}
 
-        {!data && !loading && error && (
+        {!metrics && !loading && error && (
           <div className="rounded-2xl border border-slate-200 bg-white shadow-sm">
             <ErrorState title="Couldn't load cylinder data" message={error.message} onRetry={refresh} retrying={refreshing} />
           </div>
@@ -96,7 +115,7 @@ export default function Dashboard() {
                 capacityKg={metrics.capacityKg}
                 status={metrics.status}
               />
-              <CylinderStatusCard status={metrics.status} label={data.snapshot.label} deviceId={data.snapshot.deviceId} />
+              <CylinderStatusCard status={metrics.status} label={snapshot.label} deviceId={snapshot.deviceId} />
 
               <EstimatedDaysCard
                 daysRemaining={metrics.daysRemaining}
@@ -105,9 +124,9 @@ export default function Dashboard() {
                 now={now}
               />
               <WeightBreakdownCard grossKg={metrics.grossKg} tareKg={metrics.tareKg} netKg={metrics.netKg} />
-              <LastReadingCard grossKg={metrics.grossKg} timestamp={data.snapshot.lastReadingAt} isStale={metrics.isStale} now={now} />
+              <LastReadingCard grossKg={metrics.grossKg} timestamp={snapshot.lastReadingAt} isStale={metrics.isStale} now={now} />
 
-              <CylinderDetailsCard snapshot={data.snapshot} percent={metrics.percent} status={metrics.status} now={now} />
+              <CylinderDetailsCard snapshot={snapshot} percent={metrics.percent} status={metrics.status} now={now} />
               <UsageChart className="lg:col-span-2" history={data.usageHistory} />
             </div>
 

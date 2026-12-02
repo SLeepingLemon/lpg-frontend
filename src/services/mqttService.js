@@ -1,46 +1,65 @@
-/**
- * PLACEHOLDER — HiveMQ (MQTT over WebSocket) live readings.
- *
- * Nothing here connects yet; the functions only log. The `mqtt` package is
- * intentionally NOT installed.
- *
- * Env vars (see .env.example):
- *   VITE_HIVEMQ_URL       wss://<cluster>.s1.eu.hivemq.cloud:8884/mqtt
- *   VITE_HIVEMQ_USERNAME  broker username
- *   VITE_HIVEMQ_PASSWORD  broker password
- *   VITE_HIVEMQ_TOPIC     e.g. smartlpg/<deviceId>/readings
- *
- * ⚠ Security: every VITE_* variable is bundled into public JavaScript, so
- * broker credentials in the browser are visible to anyone. Preferred design:
- * ESP32 → HiveMQ → Express backend (subscribes server-side) → Firebase →
- * frontend (via API polling, Firestore listeners, or SSE/WebSocket from the
- * backend). Only use direct browser MQTT with a read-only, topic-scoped
- * credential.
- *
- * Future implementation sketch:
- *   import mqtt from 'mqtt'
- *   client = mqtt.connect(url, { username, password, reconnectPeriod: 5000 })
- *   client.on('message', (topic, payload) => handler(JSON.parse(payload)))
- */
+import mqtt from 'mqtt'
+import { parseTelemetryReading } from '../utils/liveReading'
 
+// Browsers can't open raw TCP, so the broker must offer MQTT over WebSocket:
+// ws://127.0.0.1:9001 locally, wss://<cluster>.s1.eu.hivemq.cloud:8884/mqtt on HiveMQ.
 const config = {
-  url: import.meta.env.VITE_HIVEMQ_URL,
-  username: import.meta.env.VITE_HIVEMQ_USERNAME,
-  topic: import.meta.env.VITE_HIVEMQ_TOPIC,
+  url: import.meta.env.VITE_MQTT_URL,
+  username: import.meta.env.VITE_MQTT_USERNAME || undefined,
+  password: import.meta.env.VITE_MQTT_PASSWORD || undefined,
 }
 
-export function connect() {
-  console.info('[mqttService] connect() is a placeholder. Target broker:', config.url ?? '(not set)')
-  return Promise.resolve(false)
+export const MQTT_CONNECTION = {
+  CONNECTING: 'connecting',
+  CONNECTED: 'connected',
+  RECONNECTING: 'reconnecting',
+  OFFLINE: 'offline',
+  DISABLED: 'disabled',
 }
 
-/** @param {(reading: object) => void} onMessage  @returns {() => void} unsubscribe */
-export function subscribe(topic = config.topic, onMessage) {
-  console.info('[mqttService] subscribe() is a placeholder. Topic:', topic ?? '(not set)')
-  void onMessage
-  return () => {}
-}
+export const telemetryTopic = (deviceId) => `smartlpg/v1/devices/${deviceId}/telemetry`
 
-export function disconnect() {
-  console.info('[mqttService] disconnect() is a placeholder.')
+/** Streams parsed telemetry readings for one device. Returns the unsubscribe function. */
+export function subscribeToTelemetry(deviceId, { onReading, onConnectionChange }) {
+  if (!config.url) {
+    console.warn('[mqtt] VITE_MQTT_URL is not set: live MQTT is off, showing Firestore only.')
+    onConnectionChange(MQTT_CONNECTION.DISABLED)
+    return () => {}
+  }
+
+  let client
+  try {
+    client = mqtt.connect(config.url, {
+      username: config.username,
+      password: config.password,
+      clientId: `lpg-web-${Math.random().toString(16).slice(2, 10)}`,
+      clean: true,
+      protocolVersion: 4,
+      reconnectPeriod: 5000,
+      connectTimeout: 10_000,
+    })
+  } catch (error) {
+    console.warn('[mqtt] invalid VITE_MQTT_URL:', error.message)
+    onConnectionChange(MQTT_CONNECTION.DISABLED)
+    return () => {}
+  }
+
+  const topic = telemetryTopic(deviceId)
+  onConnectionChange(MQTT_CONNECTION.CONNECTING)
+
+  client.on('connect', () => {
+    onConnectionChange(MQTT_CONNECTION.CONNECTED)
+    client.subscribe(topic, { qos: 0 }, (error) => {
+      if (error) console.warn(`[mqtt] subscribe to ${topic} failed:`, error.message)
+    })
+  })
+  client.on('reconnect', () => onConnectionChange(MQTT_CONNECTION.RECONNECTING))
+  client.on('offline', () => onConnectionChange(MQTT_CONNECTION.OFFLINE))
+  client.on('error', (error) => console.warn('[mqtt]', error.message))
+  client.on('message', (_topic, payload) => {
+    const reading = parseTelemetryReading(payload.toString(), new Date().toISOString())
+    if (reading) onReading(reading)
+  })
+
+  return () => client.end(true)
 }

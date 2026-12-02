@@ -103,9 +103,6 @@ export default function DeviceHealthIndicator({ device, loading, error, open, on
               <span className="block text-xs font-normal text-slate-500">{formatDateTime(device.lastSeenAt)}</span>
             </Row>
             <Row label="Sends data every">{formatDuration(device.publishIntervalSeconds)}</Row>
-            <Row label="Uptime">{connection === DEVICE_CONNECTION.OFFLINE ? '—' : formatDuration(device.uptimeSeconds)}</Row>
-            <Row label="Firmware">{device.firmwareVersion ? `v${device.firmwareVersion}` : '—'}</Row>
-            {device.ipAddress && <Row label="Local IP">{device.ipAddress}</Row>}
           </dl>
           {error && <p className="mt-2 text-xs text-amber-800">Couldn&apos;t refresh device status. Showing the last known values.</p>}
         </div>

@@ -4,6 +4,9 @@ export const APP_NAME = 'Smart LPG'
 export const APP_TAGLINE = 'Smart Cylinder Safety & Management'
 export const COPYRIGHT = '© 2026 Smart LPG'
 
+/** The one device this dashboard shows, seeded by `bun run seed <uid>` in lpg-worker. */
+export const DEVICE_ID = 'device-001'
+
 /** Net LPG content of a full cylinder (kg). Common PH household size is 11 kg. */
 export const DEFAULT_CYLINDER_CAPACITY_KG = 11
 
