@@ -1,6 +1,7 @@
 import { Bell } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { Outlet } from 'react-router-dom'
+import { LiveDeviceProvider } from '../../context/LiveDeviceContext'
 import { NotificationsProvider } from '../../context/NotificationsContext'
 import { useAuth } from '../../hooks/useAuth'
 import { useNotifications } from '../../hooks/useNotifications'
@@ -57,12 +58,14 @@ export default function AppLayout() {
   }, [])
 
   return (
-    <NotificationsProvider>
-      <div className="min-h-dvh bg-canvas">
-        <AppHeader openMenu={openMenu} onOpenMenuChange={changeMenu} />
-        <Outlet />
-        <LoginSummary hidden={bellSeen} onView={() => changeMenu('notifications')} />
-      </div>
-    </NotificationsProvider>
+    <LiveDeviceProvider>
+      <NotificationsProvider>
+        <div className="min-h-dvh bg-canvas">
+          <AppHeader openMenu={openMenu} onOpenMenuChange={changeMenu} />
+          <Outlet />
+          <LoginSummary hidden={bellSeen} onView={() => changeMenu('notifications')} />
+        </div>
+      </NotificationsProvider>
+    </LiveDeviceProvider>
   )
 }

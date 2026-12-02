@@ -30,10 +30,12 @@ export default function CylinderDetailsCard({ snapshot, percent, status, now }) 
             <Row label="Size">{formatKg(capacityKg, 0)} LPG</Row>
             <Row label="Tare weight">{formatKg(tareWeightKg)}</Row>
             <Row label="Full weight">{formatKg(capacityKg + tareWeightKg)}</Row>
-            <Row label="Installed">
-              {formatShortDate(installedAt)}
-              <span className="block text-xs font-normal text-slate-500">{formatTimeAgo(installedAt, now)}</span>
-            </Row>
+            {installedAt && (
+              <Row label="Installed">
+                {formatShortDate(installedAt)}
+                <span className="block text-xs font-normal text-slate-500">{formatTimeAgo(installedAt, now)}</span>
+              </Row>
+            )}
           </dl>
         </div>
       </div>

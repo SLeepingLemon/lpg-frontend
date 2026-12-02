@@ -7,23 +7,6 @@ const minutesAgo = (m) => new Date(Date.now() - m * MINUTE).toISOString()
 const hoursAgo = (h) => minutesAgo(h * 60)
 const daysAgo = (d) => minutesAgo(d * 24 * 60)
 
-/**
- * Latest reading. Cylinder details (capacity, tare, installedAt) come from
- * the device/backend too, so the UI updates them automatically on refresh.
- */
-export function buildCylinderSnapshot() {
-  return {
-    cylinderId: 'cyl-001',
-    label: 'Kitchen cylinder',
-    deviceId: 'esp32-lpg-01',
-    capacityKg: 11,
-    tareWeightKg: 14.0,
-    grossWeightKg: 20.2,
-    installedAt: daysAgo(14),
-    lastReadingAt: minutesAgo(3),
-  }
-}
-
 export function buildUsageSummary() {
   return {
     cylinderId: 'cyl-001',
@@ -50,18 +33,6 @@ export function buildUsageHistory(days = 30) {
     const isoDate = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
     return { date: isoDate, usedKg: Math.round(usedKg * 100) / 100 }
   })
-}
-
-export function buildDeviceStatus() {
-  return {
-    deviceId: 'esp32-lpg-01',
-    name: 'Kitchen scale',
-    lastSeenAt: minutesAgo(1),
-    firmwareVersion: '0.3.1',
-    uptimeSeconds: 3 * 86_400 + 4 * 3600 + 12 * 60,
-    publishIntervalSeconds: 300,
-    ipAddress: '192.168.1.42',
-  }
 }
 
 export function buildAlarmHistory() {

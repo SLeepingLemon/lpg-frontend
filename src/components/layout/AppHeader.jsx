@@ -4,7 +4,7 @@ import { Link, NavLink } from 'react-router-dom'
 import { APP_NAME } from '../../config/constants'
 import { ROUTES } from '../../config/routes'
 import { useAuth } from '../../hooks/useAuth'
-import { useDeviceStatus } from '../../hooks/useDeviceStatus'
+import { useLiveDevice } from '../../hooks/useLiveDevice'
 import { useNow } from '../../hooks/useNow'
 import Avatar from '../common/Avatar'
 import Button from '../common/Button'
@@ -18,7 +18,7 @@ import NotificationBell from './NotificationBell'
  */
 export default function AppHeader({ openMenu, onOpenMenuChange }) {
   const { user, logout } = useAuth()
-  const device = useDeviceStatus()
+  const live = useLiveDevice()
   const now = useNow()
   const [loggingOut, setLoggingOut] = useState(false)
   const name = user?.displayName ?? 'User'
@@ -47,9 +47,9 @@ export default function AppHeader({ openMenu, onOpenMenuChange }) {
 
         <div className="flex items-center gap-1.5 sm:gap-3">
           <DeviceHealthIndicator
-            device={device.data}
-            loading={device.loading}
-            error={device.error}
+            device={live.device}
+            loading={live.loading}
+            error={live.error}
             open={openMenu === 'device'}
             onOpenChange={menuSetter('device')}
             now={now}
