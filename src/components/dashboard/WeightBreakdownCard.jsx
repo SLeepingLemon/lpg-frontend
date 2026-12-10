@@ -1,5 +1,5 @@
 import { Scale } from 'lucide-react'
-import { formatKg } from '../../utils/formatters'
+import { formatGrams } from '../../utils/formatters'
 import Card from '../common/Card'
 
 function Row({ label, hint, value, emphasis = false }) {
@@ -14,13 +14,13 @@ function Row({ label, hint, value, emphasis = false }) {
   )
 }
 
-export default function WeightBreakdownCard({ grossKg, tareKg, netKg }) {
+export default function WeightBreakdownCard({ grossG, tareG, lpgG }) {
   return (
     <Card title="Weight breakdown" icon={Scale}>
       <dl className="divide-y divide-slate-100">
-        <Row label="Gross weight" hint="Cylinder + gas, from the scale" value={formatKg(grossKg)} />
-        <Row label="− Tare weight" hint="Empty cylinder" value={formatKg(tareKg)} />
-        <Row label="= Net LPG" hint="Gas remaining" value={formatKg(netKg)} emphasis />
+        <Row label="Gross weight" hint="Cylinder + gas, from the scale" value={formatGrams(grossG)} />
+        <Row label="− Tare weight" hint="Empty cylinder" value={formatGrams(tareG)} />
+        <Row label="= Net LPG" hint="Gas remaining" value={formatGrams(lpgG)} emphasis />
       </dl>
     </Card>
   )

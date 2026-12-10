@@ -1,10 +1,7 @@
 import { OctagonAlert, TriangleAlert, X } from 'lucide-react'
-import { CRITICAL_LPG_THRESHOLD_PERCENT, LOW_LPG_THRESHOLD_PERCENT } from '../../config/constants'
-import { formatKg, formatPercent } from '../../utils/formatters'
+import { formatGrams, formatPercent } from '../../utils/formatters'
 
-/** Shown when remaining LPG is at or below the low threshold. */
-export default function LowLpgBanner({ percent, netKg, daysRemaining, onDismiss }) {
-  const critical = percent <= CRITICAL_LPG_THRESHOLD_PERCENT
+export default function LowLpgBanner({ critical, percent, lpgG, daysRemaining, onDismiss }) {
   const Icon = critical ? OctagonAlert : TriangleAlert
   const styles = critical ? 'border-red-300 bg-red-50 text-red-900' : 'border-amber-300 bg-amber-50 text-amber-900'
 
@@ -13,11 +10,11 @@ export default function LowLpgBanner({ percent, netKg, daysRemaining, onDismiss 
       <Icon className={`mt-0.5 size-5 shrink-0 ${critical ? 'text-red-700' : 'text-amber-700'}`} aria-hidden="true" />
       <div className="flex-1">
         <p className="font-semibold">
-          {critical ? 'Critical: LPG almost empty' : 'Low LPG'} — {formatPercent(percent)} ({formatKg(netKg)}) left
+          {critical ? 'Critical: LPG almost empty' : 'Low LPG'} — {formatPercent(percent)} ({formatGrams(lpgG)}) left
         </p>
         <p className="mt-0.5 text-sm opacity-90">
           {Number.isFinite(daysRemaining) ? `About ${daysRemaining} ${daysRemaining === 1 ? 'day' : 'days'} remaining. ` : ''}
-          Arrange a refill or replacement soon. Alert threshold: {LOW_LPG_THRESHOLD_PERCENT}%.
+          Arrange a refill or replacement soon.
         </p>
       </div>
       <button

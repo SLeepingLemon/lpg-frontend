@@ -1,11 +1,11 @@
 import { Gauge } from 'lucide-react'
 import { CRITICAL_LPG_THRESHOLD_PERCENT, LOW_LPG_THRESHOLD_PERCENT } from '../../config/constants'
-import { formatKg, formatPercent } from '../../utils/formatters'
+import { formatGrams, formatPercent } from '../../utils/formatters'
 import Card from '../common/Card'
 import StatusBadge from '../common/StatusBadge'
 import { CYLINDER_STATUS_META } from '../common/statusConfig'
 
-export default function RemainingLpgCard({ percent, netKg, capacityKg, status, className = '' }) {
+export default function RemainingLpgCard({ percent, lpgG, capacityG, status, className = '' }) {
   const meta = CYLINDER_STATUS_META[status]
   const width = Number.isFinite(percent) ? percent : 0
 
@@ -14,7 +14,7 @@ export default function RemainingLpgCard({ percent, netKg, capacityKg, status, c
       <div className="flex flex-wrap items-end gap-x-6 gap-y-2">
         <p className="text-6xl font-bold tracking-tight text-ink tabular-nums">{formatPercent(percent)}</p>
         <p className="pb-2 text-lg text-slate-600">
-          <span className="font-semibold text-ink tabular-nums">{formatKg(netKg)}</span> of {formatKg(capacityKg, 0)}
+          <span className="font-semibold text-ink tabular-nums">{formatGrams(lpgG)}</span> of {formatGrams(capacityG)}
         </p>
       </div>
 
@@ -25,7 +25,7 @@ export default function RemainingLpgCard({ percent, netKg, capacityKg, status, c
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={Math.round(width)}
-          aria-valuetext={`${formatPercent(percent)} remaining, ${formatKg(netKg)}`}
+          aria-valuetext={`${formatPercent(percent)} remaining, ${formatGrams(lpgG)}`}
           className="relative h-4 overflow-hidden rounded-full bg-slate-100"
         >
           <div className={`h-full rounded-full transition-[width] duration-700 ease-out ${meta?.bar ?? 'bg-slate-400'}`} style={{ width: `${width}%` }} />

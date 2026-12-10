@@ -1,5 +1,5 @@
 import { Cylinder, RefreshCw } from 'lucide-react'
-import { formatKg, formatPercent, formatShortDate, formatTimeAgo } from '../../utils/formatters'
+import { formatGrams, formatPercent } from '../../utils/formatters'
 import Card from '../common/Card'
 import CylinderIllustration from './CylinderIllustration'
 
@@ -12,13 +12,7 @@ function Row({ label, children }) {
   )
 }
 
-/**
- * Cylinder size/tare/install date. All values come from the device via the
- * backend, so they change on their own when a new cylinder is detected.
- */
-export default function CylinderDetailsCard({ snapshot, percent, status, now }) {
-  const { capacityKg, tareWeightKg, installedAt, label } = snapshot
-
+export default function CylinderDetailsCard({ label, percent, status, capacityG, tareG }) {
   return (
     <Card title="Cylinder details" icon={Cylinder}>
       <div className="flex items-center gap-5">
@@ -27,15 +21,9 @@ export default function CylinderDetailsCard({ snapshot, percent, status, now }) 
           <p className="font-semibold text-ink">{label}</p>
           <p className="text-sm text-slate-600">{formatPercent(percent)} full</p>
           <dl className="mt-2 divide-y divide-slate-100">
-            <Row label="Size">{formatKg(capacityKg, 0)} LPG</Row>
-            <Row label="Tare weight">{formatKg(tareWeightKg)}</Row>
-            <Row label="Full weight">{formatKg(capacityKg + tareWeightKg)}</Row>
-            {installedAt && (
-              <Row label="Installed">
-                {formatShortDate(installedAt)}
-                <span className="block text-xs font-normal text-slate-500">{formatTimeAgo(installedAt, now)}</span>
-              </Row>
-            )}
+            <Row label="Size">{formatGrams(capacityG)} LPG</Row>
+            <Row label="Tare weight">{formatGrams(tareG)}</Row>
+            <Row label="Full weight">{formatGrams(capacityG + tareG)}</Row>
           </dl>
         </div>
       </div>

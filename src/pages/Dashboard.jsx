@@ -17,8 +17,7 @@ import { useLiveDevice } from '../hooks/useLiveDevice'
 import { useNow } from '../hooks/useNow'
 import { getAuthErrorMessage } from '../utils/authErrors'
 import { formatTimeAgo } from '../utils/formatters'
-import { READING_SOURCE } from '../utils/liveReading'
-import { CYLINDER_STATUS, deriveCylinderMetrics } from '../utils/lpgCalculations'
+import { CYLINDER_STATUS, toCylinderView } from '../utils/lpgCalculations'
 
 function RefreshIndicator({ lastUpdated, refreshing, onRefresh, now }) {
   return (
@@ -39,18 +38,6 @@ function RefreshIndicator({ lastUpdated, refreshing, onRefresh, now }) {
   )
 }
 
-function SourceBadge({ source, mqttConnection }) {
-  const live = source === READING_SOURCE.MQTT
-  return (
-    <span
-      title={`MQTT: ${mqttConnection}`}
-      className={`ml-2 rounded px-1.5 py-0.5 text-xs font-medium ${live ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-200/70 text-slate-600'}`}
-    >
-      {live ? 'Live · MQTT' : 'Firestore'}
-    </span>
-  )
-}
-
 export default function Dashboard() {
   const { user } = useAuth()
   const live = useLiveDevice()
@@ -59,11 +46,11 @@ export default function Dashboard() {
   // Dismissal is per severity level, so escalating from Low → Critical shows the banner again.
   const [dismissedLevel, setDismissedLevel] = useState(null)
 
-  const snapshot = live.snapshot
   const loading = live.loading || dataLoading
   const error = live.error ?? dataError
-  const metrics = snapshot && data ? deriveCylinderMetrics(snapshot, data.usage, now) : null
-  const bannerLevel = metrics?.isLow ? (metrics.status === CYLINDER_STATUS.CRITICAL ? 'critical' : 'low') : null
+  const label = live.device?.name ?? live.device?.deviceId
+  const view = live.device && data ? toCylinderView(live.device, data.usage, now) : null
+  const bannerLevel = [CYLINDER_STATUS.LOW, CYLINDER_STATUS.CRITICAL].includes(view?.status) ? view.status : null
 
   return (
     <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
@@ -71,23 +58,22 @@ export default function Dashboard() {
           <div>
             <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">Cylinder overview</h1>
             <p className="mt-1 text-sm text-slate-600">
-              {snapshot ? snapshot.label : 'Loading cylinder…'}
-              {live.source && <SourceBadge source={live.source} mqttConnection={live.mqttConnection} />}
+              {label ?? 'Loading cylinder…'}
               {user?.isMock && <span className="ml-2 rounded bg-slate-200/70 px-1.5 py-0.5 text-xs font-medium text-slate-600">Demo data</span>}
             </p>
           </div>
           {data && <RefreshIndicator lastUpdated={lastUpdated} refreshing={refreshing} onRefresh={refresh} now={now} />}
         </div>
 
-        {loading && !metrics && <DashboardSkeleton />}
+        {loading && !view && <DashboardSkeleton />}
 
-        {!metrics && !loading && error && (
+        {!view && !loading && error && (
           <div className="rounded-2xl border border-slate-200 bg-white shadow-sm">
             <ErrorState title="Couldn't load cylinder data" message={getAuthErrorMessage(error)} onRetry={refresh} retrying={refreshing} />
           </div>
         )}
 
-        {metrics && (
+        {view && (
           <div className="grid gap-5">
             {error && (
               <div role="status" className="flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700">
@@ -101,9 +87,10 @@ export default function Dashboard() {
 
             {bannerLevel && dismissedLevel !== bannerLevel && (
               <LowLpgBanner
-                percent={metrics.percent}
-                netKg={metrics.netKg}
-                daysRemaining={metrics.daysRemaining}
+                critical={bannerLevel === CYLINDER_STATUS.CRITICAL}
+                percent={view.percent}
+                lpgG={view.lpgG}
+                daysRemaining={view.daysRemaining}
                 onDismiss={() => setDismissedLevel(bannerLevel)}
               />
             )}
@@ -111,23 +98,23 @@ export default function Dashboard() {
             <div className="grid gap-5 lg:grid-cols-3">
               <RemainingLpgCard
                 className="lg:col-span-2"
-                percent={metrics.percent}
-                netKg={metrics.netKg}
-                capacityKg={metrics.capacityKg}
-                status={metrics.status}
+                percent={view.percent}
+                lpgG={view.lpgG}
+                capacityG={view.capacityG}
+                status={view.status}
               />
-              <CylinderStatusCard status={metrics.status} label={snapshot.label} deviceId={snapshot.deviceId} />
+              <CylinderStatusCard status={view.status} lpgG={view.lpgG} gas={view.gas} tilt={view.tilt} />
 
               <EstimatedDaysCard
-                daysRemaining={metrics.daysRemaining}
-                dailyUsageKg={metrics.dailyUsageKg}
+                daysRemaining={view.daysRemaining}
+                dailyUsageG={view.dailyUsageG}
                 periodDays={data.usage?.periodDays}
                 now={now}
               />
-              <WeightBreakdownCard grossKg={metrics.grossKg} tareKg={metrics.tareKg} netKg={metrics.netKg} />
-              <LastReadingCard grossKg={metrics.grossKg} timestamp={snapshot.lastReadingAt} isStale={metrics.isStale} now={now} />
+              <WeightBreakdownCard grossG={view.grossG} tareG={view.tareG} lpgG={view.lpgG} />
+              <LastReadingCard grossG={view.grossG} timestamp={view.lastReadingAt} isStale={view.isStale} now={now} />
 
-              <CylinderDetailsCard snapshot={snapshot} percent={metrics.percent} status={metrics.status} now={now} />
+              <CylinderDetailsCard label={label} percent={view.percent} status={view.status} capacityG={view.capacityG} tareG={view.tareG} />
               <UsageChart className="lg:col-span-2" history={data.usageHistory} />
             </div>
 

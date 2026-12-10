@@ -1,8 +1,8 @@
 const LOCALE = 'en-PH'
 
-export function formatKg(value, decimals = 1) {
+export function formatGrams(value) {
   if (!Number.isFinite(value)) return '—'
-  return `${value.toFixed(decimals)} kg`
+  return `${Math.round(value)} g`
 }
 
 export function formatPercent(value, decimals = 0) {
@@ -46,12 +46,6 @@ export function formatDuration(totalSeconds) {
   if (hours) return `${hours}h ${minutes}m`
   if (minutes) return `${minutes} min`
   return `${Math.round(totalSeconds)} s`
-}
-
-export function formatShortDate(value) {
-  const date = new Date(value)
-  if (Number.isNaN(date.getTime())) return '—'
-  return date.toLocaleDateString(LOCALE, { month: 'short', day: 'numeric', year: 'numeric' })
 }
 
 export function getInitials(name = '') {

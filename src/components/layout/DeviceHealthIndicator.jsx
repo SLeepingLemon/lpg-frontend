@@ -1,6 +1,6 @@
 import { ChevronDown, Wifi, WifiOff } from 'lucide-react'
 import { useCallback, useRef } from 'react'
-import { OFFLINE_READING_MINUTES, STALE_READING_MINUTES } from '../../config/constants'
+import { EXPECTED_PUBLISH_INTERVAL_MINUTES, OFFLINE_READING_MINUTES, STALE_READING_MINUTES } from '../../config/constants'
 import { useDismiss } from '../../hooks/useDismiss'
 import { formatDateTime, formatDuration, formatTimeAgo } from '../../utils/formatters'
 import { DEVICE_CONNECTION, getDeviceConnection } from '../../utils/lpgCalculations'
@@ -54,10 +54,11 @@ export default function DeviceHealthIndicator({ device, loading, error, open, on
     )
   }
 
-  const connection = getDeviceConnection(device.lastSeenAt, now)
+  const lastSeenAt = device.latest?.sentAt
+  const connection = getDeviceConnection(lastSeenAt, now)
   const meta = CONNECTION_META[connection]
   const Icon = meta.icon
-  const ago = formatTimeAgo(device.lastSeenAt, now)
+  const ago = formatTimeAgo(lastSeenAt, now)
 
   return (
     <div ref={containerRef} className="sm:relative">
@@ -100,9 +101,9 @@ export default function DeviceHealthIndicator({ device, loading, error, open, on
             </Row>
             <Row label="Last seen">
               {ago}
-              <span className="block text-xs font-normal text-slate-500">{formatDateTime(device.lastSeenAt)}</span>
+              <span className="block text-xs font-normal text-slate-500">{formatDateTime(lastSeenAt)}</span>
             </Row>
-            <Row label="Sends data every">{formatDuration(device.publishIntervalSeconds)}</Row>
+            <Row label="Sends data every">{formatDuration(EXPECTED_PUBLISH_INTERVAL_MINUTES * 60)}</Row>
           </dl>
           {error && <p className="mt-2 text-xs text-amber-800">Couldn&apos;t refresh device status. Showing the last known values.</p>}
         </div>

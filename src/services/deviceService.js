@@ -3,15 +3,11 @@ import { db } from '../config/firebase'
 
 const toIso = (timestamp) => timestamp?.toDate().toISOString()
 
-function toDevice(deviceId, data) {
-  const loadCell = data.latest?.sensors?.loadCell
+function toDevice(deviceId, { name, latest }) {
   return {
     deviceId,
-    name: data.name,
-    capacityKg: data.capacityKg,
-    tareWeightKg: data.tareWeightKg,
-    lastSeenAt: toIso(data.lastSeenAt),
-    latest: loadCell ? { grossWeightKg: loadCell.grossWeightKg, sentAt: toIso(data.latest.sentAt) } : null,
+    name,
+    latest: latest ? { sentAt: toIso(latest.sentAt), weight: latest.weight, gas: latest.gas, tilt: latest.tilt } : null,
   }
 }
 

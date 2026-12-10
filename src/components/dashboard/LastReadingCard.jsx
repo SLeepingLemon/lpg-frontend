@@ -1,14 +1,14 @@
 import { Clock, TriangleAlert } from 'lucide-react'
 import { STALE_READING_MINUTES } from '../../config/constants'
-import { formatDateTime, formatTimeAgo } from '../../utils/formatters'
+import { formatDateTime, formatGrams, formatTimeAgo } from '../../utils/formatters'
 import Card from '../common/Card'
 
-export default function LastReadingCard({ grossKg, timestamp, isStale, now }) {
+export default function LastReadingCard({ grossG, timestamp, isStale, now }) {
   return (
     <Card title="Last weight reading" icon={Clock}>
       <p className="text-4xl font-bold tracking-tight text-ink tabular-nums">
-        {Number.isFinite(grossKg) ? grossKg.toFixed(1) : '—'}
-        <span className="ml-2 text-lg font-medium text-slate-500">kg gross</span>
+        {formatGrams(grossG)}
+        <span className="ml-2 text-lg font-medium text-slate-500">gross</span>
       </p>
       <p className="mt-1 text-sm text-slate-700">
         <span className="font-semibold">{formatTimeAgo(timestamp, now)}</span>

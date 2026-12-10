@@ -1,4 +1,3 @@
-// Error codes → user-friendly messages.
 const MESSAGES = {
   'auth/invalid-email': 'That email address is not valid.',
   'auth/user-disabled': 'This account has been disabled. Please contact support.',

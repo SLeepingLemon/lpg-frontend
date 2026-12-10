@@ -1,12 +1,4 @@
-import {
-  CRITICAL_LPG_THRESHOLD_PERCENT,
-  DEFAULT_CYLINDER_CAPACITY_KG,
-  DEFAULT_DAILY_USAGE_KG,
-  DEFAULT_TARE_WEIGHT_KG,
-  LOW_LPG_THRESHOLD_PERCENT,
-  OFFLINE_READING_MINUTES,
-  STALE_READING_MINUTES,
-} from '../config/constants'
+import { CYLINDER_CAPACITY_G, CYLINDER_TARE_G, OFFLINE_READING_MINUTES, STALE_READING_MINUTES } from '../config/constants'
 
 // Pure functions only — no React, no I/O — so they work with mock or real data.
 
@@ -23,24 +15,10 @@ export const DEVICE_CONNECTION = {
   OFFLINE: 'offline',
 }
 
-const clamp = (value, min, max) => Math.min(Math.max(value, min), max)
-
-/** Net LPG = gross − tare, never negative. Returns null for invalid input. */
-export function calculateNetWeight(grossKg, tareKg = DEFAULT_TARE_WEIGHT_KG) {
-  if (!Number.isFinite(grossKg) || !Number.isFinite(tareKg)) return null
-  return Math.max(0, round(grossKg - tareKg, 2))
-}
-
-/** Remaining LPG as 0–100 % of capacity. */
-export function calculateRemainingPercent(netKg, capacityKg = DEFAULT_CYLINDER_CAPACITY_KG) {
-  if (!Number.isFinite(netKg) || !Number.isFinite(capacityKg) || capacityKg <= 0) return null
-  return round(clamp((netKg / capacityKg) * 100, 0, 100), 1)
-}
-
 /** Days until empty at the given average usage. Returns null if usage is unknown or zero. */
-export function estimateDaysRemaining(netKg, dailyUsageKg = DEFAULT_DAILY_USAGE_KG) {
-  if (!Number.isFinite(netKg) || !Number.isFinite(dailyUsageKg) || dailyUsageKg <= 0) return null
-  return Math.floor(Math.max(0, netKg) / dailyUsageKg)
+export function estimateDaysRemaining(lpgG, dailyUsageG) {
+  if (!Number.isFinite(lpgG) || !Number.isFinite(dailyUsageG) || dailyUsageG <= 0) return null
+  return Math.floor(Math.max(0, lpgG) / dailyUsageG)
 }
 
 /** Minutes since the reading, or null for an invalid timestamp. */
@@ -75,50 +53,24 @@ export function averageDailyUsage(history) {
   return round(values.reduce((sum, v) => sum + v, 0) / values.length, 2)
 }
 
-/**
- * Overall cylinder status. Priority: offline > critical > low > normal.
- * (Offline wins because an old reading can't be trusted for the level.)
- */
-export function determineCylinderStatus({
-  percent,
-  lastReadingAt,
-  now = Date.now(),
-  lowThreshold = LOW_LPG_THRESHOLD_PERCENT,
-  criticalThreshold = CRITICAL_LPG_THRESHOLD_PERCENT,
-  offlineMinutes = OFFLINE_READING_MINUTES,
-}) {
-  const minutes = minutesSince(lastReadingAt, now)
-  if (minutes === null || minutes > offlineMinutes) return CYLINDER_STATUS.OFFLINE
-  if (!Number.isFinite(percent)) return CYLINDER_STATUS.OFFLINE
-  if (percent <= criticalThreshold) return CYLINDER_STATUS.CRITICAL
-  if (percent <= lowThreshold) return CYLINDER_STATUS.LOW
-  return CYLINDER_STATUS.NORMAL
-}
-
-export function isLowLpg(percent, threshold = LOW_LPG_THRESHOLD_PERCENT) {
-  return Number.isFinite(percent) && percent <= threshold
-}
-
-/** Derive everything the dashboard needs from a raw snapshot + usage summary. */
-export function deriveCylinderMetrics(snapshot, usage, now = Date.now()) {
-  const tareKg = snapshot.tareWeightKg ?? DEFAULT_TARE_WEIGHT_KG
-  const capacityKg = snapshot.capacityKg ?? DEFAULT_CYLINDER_CAPACITY_KG
-  const dailyUsageKg = usage?.averageDailyUsageKg ?? DEFAULT_DAILY_USAGE_KG
-
-  const netKg = calculateNetWeight(snapshot.grossWeightKg, tareKg)
-  const percent = calculateRemainingPercent(netKg, capacityKg)
+export function toCylinderView(device, usage, now = Date.now()) {
+  const { sentAt, weight = {}, gas, tilt } = device.latest ?? {}
+  const dailyUsageG = Math.round(usage?.averageDailyUsageKg * 1000)
+  const known = [CYLINDER_STATUS.NORMAL, CYLINDER_STATUS.LOW, CYLINDER_STATUS.CRITICAL].includes(weight.level)
 
   return {
-    grossKg: snapshot.grossWeightKg,
-    tareKg,
-    capacityKg,
-    netKg,
-    percent,
-    dailyUsageKg,
-    daysRemaining: estimateDaysRemaining(netKg, dailyUsageKg),
-    isStale: isReadingStale(snapshot.lastReadingAt, now),
-    isLow: isLowLpg(percent),
-    status: determineCylinderStatus({ percent, lastReadingAt: snapshot.lastReadingAt, now }),
+    lpgG: weight.lpgG,
+    grossG: weight.grossG,
+    tareG: CYLINDER_TARE_G,
+    capacityG: CYLINDER_CAPACITY_G,
+    percent: weight.percent,
+    status: known ? weight.level : CYLINDER_STATUS.OFFLINE,
+    dailyUsageG,
+    daysRemaining: estimateDaysRemaining(weight.lpgG, dailyUsageG),
+    isStale: isReadingStale(sentAt, now),
+    lastReadingAt: sentAt,
+    gas,
+    tilt,
   }
 }
 

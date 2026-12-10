@@ -1,7 +1,7 @@
 import { CalendarDays } from 'lucide-react'
 import Card from '../common/Card'
 
-export default function EstimatedDaysCard({ daysRemaining, dailyUsageKg, periodDays, now }) {
+export default function EstimatedDaysCard({ daysRemaining, dailyUsageG, periodDays, now }) {
   const hasEstimate = Number.isFinite(daysRemaining)
   const emptyDate = hasEstimate
     ? new Date(now + daysRemaining * 86_400_000).toLocaleDateString('en-PH', { month: 'short', day: 'numeric' })
@@ -21,7 +21,7 @@ export default function EstimatedDaysCard({ daysRemaining, dailyUsageKg, periodD
         <p className="text-sm text-slate-600">Not enough usage history to estimate yet.</p>
       )}
       <p className="mt-4 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600">
-        Based on {dailyUsageKg} kg/day average
+        Based on {dailyUsageG} g/day average
         {periodDays ? ` over the last ${periodDays} days` : ''}.
       </p>
     </Card>
