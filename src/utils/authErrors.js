@@ -1,4 +1,4 @@
-// Firebase Auth error codes → user-friendly messages.
+// Error codes → user-friendly messages.
 const MESSAGES = {
   'auth/invalid-email': 'That email address is not valid.',
   'auth/user-disabled': 'This account has been disabled. Please contact support.',
@@ -20,6 +20,9 @@ const MESSAGES = {
   'auth/missing-email': 'Enter your email address first.',
   'profile/username-taken': 'That username is already taken. Try another one.',
   'profile/storage-failed': 'Could not save your profile. Try a smaller photo or free up browser storage.',
+  'permission-denied': "You don't have access to this device.",
+  'device/not-found': "This device hasn't sent any data yet.",
+  'device/demo': "Live data isn't available in demo mode.",
 }
 
 export const DEFAULT_AUTH_ERROR = 'Something went wrong. Please try again.'

@@ -15,6 +15,7 @@ import { useAuth } from '../hooks/useAuth'
 import { useCylinderData } from '../hooks/useCylinderData'
 import { useLiveDevice } from '../hooks/useLiveDevice'
 import { useNow } from '../hooks/useNow'
+import { getAuthErrorMessage } from '../utils/authErrors'
 import { formatTimeAgo } from '../utils/formatters'
 import { READING_SOURCE } from '../utils/liveReading'
 import { CYLINDER_STATUS, deriveCylinderMetrics } from '../utils/lpgCalculations'
@@ -82,7 +83,7 @@ export default function Dashboard() {
 
         {!metrics && !loading && error && (
           <div className="rounded-2xl border border-slate-200 bg-white shadow-sm">
-            <ErrorState title="Couldn't load cylinder data" message={error.message} onRetry={refresh} retrying={refreshing} />
+            <ErrorState title="Couldn't load cylinder data" message={getAuthErrorMessage(error)} onRetry={refresh} retrying={refreshing} />
           </div>
         )}
 
