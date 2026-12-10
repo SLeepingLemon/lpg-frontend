@@ -38,7 +38,7 @@ export async function request(path, { method = 'GET', body, headers = {}, signal
   const data = isJson ? await response.json().catch(() => null) : null
 
   if (!response.ok) {
-    throw new ApiError(data?.message ?? `Request failed (${response.status})`, { status: response.status, data })
+    throw new ApiError(data?.error ?? `Request failed (${response.status})`, { status: response.status, data })
   }
   return data
 }

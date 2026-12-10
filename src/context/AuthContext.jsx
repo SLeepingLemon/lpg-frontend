@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { clearResourceCache } from '../hooks/usePolledResource'
 import * as authService from '../services/authService'
 import * as profileService from '../services/profileService'
+import { ensureAccount } from '../services/userService'
 import { getAuthErrorMessage, isSilentAuthError } from '../utils/authErrors'
 import { AuthContext } from './authContextInstance'
 
@@ -35,7 +36,16 @@ export function AuthProvider({ children }) {
     setLoading(false)
   }, [])
 
-  useEffect(() => authService.subscribeToAuthState(resolveUser), [resolveUser])
+  useEffect(
+    () =>
+      authService.subscribeToAuthState((authUser) => {
+        if (authUser && !authUser.isMock) {
+          ensureAccount().catch((err) => console.warn('[Smart LPG] Could not create the account record.', err))
+        }
+        resolveUser(authUser)
+      }),
+    [resolveUser],
+  )
 
   // Wraps a service call: clears the previous error, maps failures to a
   // friendly message, then rethrows so the page can react (e.g. stop spinner).
