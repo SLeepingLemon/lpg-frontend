@@ -48,6 +48,7 @@ export default function AppHeader({ openMenu, onOpenMenuChange }) {
         <div className="flex items-center gap-1.5 sm:gap-3">
           <DeviceHealthIndicator
             device={live.device}
+            connection={live.connection}
             loading={live.loading}
             error={live.error}
             open={openMenu === 'device'}

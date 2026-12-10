@@ -1,13 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { formatGrams } from './formatters'
-import {
-  DEVICE_CONNECTION,
-  averageDailyUsage,
-  estimateDaysRemaining,
-  getDeviceConnection,
-  isReadingStale,
-  toCylinderView,
-} from './lpgCalculations'
+import { averageDailyUsage, estimateDaysRemaining, isReadingStale, toCylinderView } from './lpgCalculations'
 
 const NOW = Date.parse('2026-11-26T12:00:00Z')
 const minutesAgo = (m) => new Date(NOW - m * 60_000).toISOString()
@@ -29,17 +22,6 @@ describe('isReadingStale', () => {
   })
   it('treats invalid timestamps as stale', () => {
     expect(isReadingStale('not-a-date', NOW)).toBe(true)
-  })
-})
-
-describe('getDeviceConnection', () => {
-  it('moves from online → delayed → offline as the last-seen time ages', () => {
-    expect(getDeviceConnection(minutesAgo(1), NOW, 10, 15)).toBe(DEVICE_CONNECTION.ONLINE)
-    expect(getDeviceConnection(minutesAgo(11), NOW, 10, 15)).toBe(DEVICE_CONNECTION.DELAYED)
-    expect(getDeviceConnection(minutesAgo(16), NOW, 10, 15)).toBe(DEVICE_CONNECTION.OFFLINE)
-  })
-  it('treats a missing timestamp as offline', () => {
-    expect(getDeviceConnection(null, NOW)).toBe(DEVICE_CONNECTION.OFFLINE)
   })
 })
 

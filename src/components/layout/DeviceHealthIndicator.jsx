@@ -1,31 +1,30 @@
 import { ChevronDown, Wifi, WifiOff } from 'lucide-react'
 import { useCallback, useRef } from 'react'
-import { EXPECTED_PUBLISH_INTERVAL_MINUTES, OFFLINE_READING_MINUTES, STALE_READING_MINUTES } from '../../config/constants'
+import { EXPECTED_PUBLISH_INTERVAL_MINUTES } from '../../config/constants'
 import { useDismiss } from '../../hooks/useDismiss'
 import { formatDateTime, formatDuration, formatTimeAgo } from '../../utils/formatters'
-import { DEVICE_CONNECTION, getDeviceConnection } from '../../utils/lpgCalculations'
 
 const CONNECTION_META = {
-  [DEVICE_CONNECTION.ONLINE]: {
+  online: {
     label: 'Online',
     icon: Wifi,
     dot: 'bg-emerald-500',
     pill: 'border-emerald-200 bg-emerald-50 text-emerald-800',
-    description: 'The ESP32 is sending data normally.',
+    description: 'The device is connected.',
   },
-  [DEVICE_CONNECTION.DELAYED]: {
-    label: 'Delayed',
-    icon: Wifi,
-    dot: 'bg-amber-500',
-    pill: 'border-amber-200 bg-amber-50 text-amber-900',
-    description: `No data for over ${STALE_READING_MINUTES} min. The connection may be weak.`,
-  },
-  [DEVICE_CONNECTION.OFFLINE]: {
+  offline: {
     label: 'Offline',
     icon: WifiOff,
     dot: 'bg-slate-400',
     pill: 'border-slate-300 bg-slate-100 text-slate-700',
-    description: `No data for over ${OFFLINE_READING_MINUTES} min. Check the device's power and Wi-Fi.`,
+    description: 'The device is disconnected. Check its power and Wi-Fi.',
+  },
+  unknown: {
+    label: 'Unknown',
+    icon: Wifi,
+    dot: 'bg-slate-300',
+    pill: 'border-slate-200 bg-white text-slate-600',
+    description: "Waiting for the device's status.",
   },
 }
 
@@ -38,8 +37,7 @@ function Row({ label, children }) {
   )
 }
 
-/** Header pill showing ESP32 online/offline + last seen, with a details dropdown. */
-export default function DeviceHealthIndicator({ device, loading, error, open, onOpenChange, now }) {
+export default function DeviceHealthIndicator({ device, connection, loading, error, open, onOpenChange, now }) {
   const containerRef = useRef(null)
   const buttonRef = useRef(null)
   const close = useCallback(() => onOpenChange(false), [onOpenChange])
@@ -54,11 +52,10 @@ export default function DeviceHealthIndicator({ device, loading, error, open, on
     )
   }
 
-  const lastSeenAt = device.latest?.sentAt
-  const connection = getDeviceConnection(lastSeenAt, now)
-  const meta = CONNECTION_META[connection]
+  const lastReadingAt = device.latest?.sentAt
+  const meta = CONNECTION_META[connection ?? 'unknown']
   const Icon = meta.icon
-  const ago = formatTimeAgo(lastSeenAt, now)
+  const ago = formatTimeAgo(lastReadingAt, now)
 
   return (
     <div ref={containerRef} className="sm:relative">
@@ -68,7 +65,7 @@ export default function DeviceHealthIndicator({ device, loading, error, open, on
         onClick={() => onOpenChange(!open)}
         aria-expanded={open}
         aria-controls="device-panel"
-        aria-label={`Device ${meta.label}, last seen ${ago}. Show device details`}
+        aria-label={`Device ${meta.label}, last reading ${ago}. Show device details`}
         className={`inline-flex h-9 items-center gap-2 rounded-full border px-3 text-xs font-semibold transition-[filter] hover:brightness-95 ${meta.pill}`}
       >
         <span className={`size-2 rounded-full ${meta.dot}`} aria-hidden="true" />
@@ -99,9 +96,9 @@ export default function DeviceHealthIndicator({ device, loading, error, open, on
             <Row label="Device ID">
               <span className="font-mono text-xs">{device.deviceId}</span>
             </Row>
-            <Row label="Last seen">
+            <Row label="Last reading">
               {ago}
-              <span className="block text-xs font-normal text-slate-500">{formatDateTime(lastSeenAt)}</span>
+              <span className="block text-xs font-normal text-slate-500">{formatDateTime(lastReadingAt)}</span>
             </Row>
             <Row label="Sends data every">{formatDuration(EXPECTED_PUBLISH_INTERVAL_MINUTES * 60)}</Row>
           </dl>

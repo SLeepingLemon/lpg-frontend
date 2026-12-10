@@ -16,16 +16,11 @@ export const CRITICAL_LPG_THRESHOLD_PERCENT = 5
 
 /**
  * How often the ESP32 is expected to send data (minutes). NOT FINAL — change
- * this one number once the firmware interval is decided; the stale/offline
- * thresholds below follow it.
+ * this one number once the firmware interval is decided.
  */
 export const EXPECTED_PUBLISH_INTERVAL_MINUTES = 5
 
-/** Missed 2 sends → "Delayed" device / stale reading warning. */
 export const STALE_READING_MINUTES = EXPECTED_PUBLISH_INTERVAL_MINUTES * 2
-
-/** Missed 3 sends → device "Offline". */
-export const OFFLINE_READING_MINUTES = EXPECTED_PUBLISH_INTERVAL_MINUTES * 3
 
 /** Background refresh interval for dashboard data (ms). 0 disables polling. */
 export const DASHBOARD_POLL_INTERVAL_MS = 30_000

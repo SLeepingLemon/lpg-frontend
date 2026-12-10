@@ -1,4 +1,4 @@
-import { CYLINDER_CAPACITY_G, CYLINDER_TARE_G, OFFLINE_READING_MINUTES, STALE_READING_MINUTES } from '../config/constants'
+import { CYLINDER_CAPACITY_G, CYLINDER_TARE_G, STALE_READING_MINUTES } from '../config/constants'
 
 // Pure functions only — no React, no I/O — so they work with mock or real data.
 
@@ -9,41 +9,15 @@ export const CYLINDER_STATUS = {
   OFFLINE: 'offline',
 }
 
-export const DEVICE_CONNECTION = {
-  ONLINE: 'online',
-  DELAYED: 'delayed',
-  OFFLINE: 'offline',
-}
-
 /** Days until empty at the given average usage. Returns null if usage is unknown or zero. */
 export function estimateDaysRemaining(lpgG, dailyUsageG) {
   if (!Number.isFinite(lpgG) || !Number.isFinite(dailyUsageG) || dailyUsageG <= 0) return null
   return Math.floor(Math.max(0, lpgG) / dailyUsageG)
 }
 
-/** Minutes since the reading, or null for an invalid timestamp. */
-export function minutesSince(timestamp, now = Date.now()) {
-  const time = new Date(timestamp).getTime()
-  if (Number.isNaN(time)) return null
-  return Math.max(0, (now - time) / 60_000)
-}
-
 export function isReadingStale(timestamp, now = Date.now(), staleMinutes = STALE_READING_MINUTES) {
-  const minutes = minutesSince(timestamp, now)
-  return minutes === null || minutes > staleMinutes
-}
-
-/** Device connection from its last-seen time: online → delayed → offline. */
-export function getDeviceConnection(
-  lastSeenAt,
-  now = Date.now(),
-  staleMinutes = STALE_READING_MINUTES,
-  offlineMinutes = OFFLINE_READING_MINUTES,
-) {
-  const minutes = minutesSince(lastSeenAt, now)
-  if (minutes === null || minutes > offlineMinutes) return DEVICE_CONNECTION.OFFLINE
-  if (minutes > staleMinutes) return DEVICE_CONNECTION.DELAYED
-  return DEVICE_CONNECTION.ONLINE
+  const time = new Date(timestamp).getTime()
+  return Number.isNaN(time) || now - time > staleMinutes * 60_000
 }
 
 /** Average kg/day over a usage history ([{ date, usedKg }]). Null when empty. */
