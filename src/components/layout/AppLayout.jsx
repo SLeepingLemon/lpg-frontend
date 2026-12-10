@@ -1,6 +1,6 @@
 import { Bell } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
-import { Outlet } from 'react-router-dom'
+import { Outlet, useLocation } from 'react-router-dom'
 import { LiveDeviceProvider } from '../../context/LiveDeviceContext'
 import { NotificationsProvider } from '../../context/NotificationsContext'
 import { useAuth } from '../../hooks/useAuth'
@@ -48,6 +48,10 @@ function LoginSummary({ onView, hidden }) {
 
 /** Shell for every signed-in page: header (device health, bell, profile) + page content. */
 export default function AppLayout() {
+  const { pathname } = useLocation()
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [pathname])
   const [openMenu, setOpenMenu] = useState(null) // 'device' | 'notifications' | null
   // Once the bell has been opened the login summary has done its job.
   const [bellSeen, setBellSeen] = useState(false)
