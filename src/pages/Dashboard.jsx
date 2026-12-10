@@ -1,5 +1,7 @@
 import { CloudOff, RefreshCw } from 'lucide-react'
 import { useState } from 'react'
+import Card from '../components/common/Card'
+import EmptyState from '../components/common/EmptyState'
 import ErrorState from '../components/common/ErrorState'
 import AlarmHistory from '../components/dashboard/AlarmHistory'
 import CylinderDetailsCard from '../components/dashboard/CylinderDetailsCard'
@@ -11,6 +13,7 @@ import LowLpgBanner from '../components/dashboard/LowLpgBanner'
 import RemainingLpgCard from '../components/dashboard/RemainingLpgCard'
 import UsageChart from '../components/dashboard/UsageChart'
 import WeightBreakdownCard from '../components/dashboard/WeightBreakdownCard'
+import AddDeviceButton from '../components/devices/AddDeviceButton'
 import { useAuth } from '../hooks/useAuth'
 import { useCylinderData } from '../hooks/useCylinderData'
 import { useLiveDevice } from '../hooks/useLiveDevice'
@@ -49,6 +52,7 @@ export default function Dashboard() {
   const loading = live.loading || dataLoading
   const error = live.error ?? dataError
   const label = live.device?.name ?? live.device?.deviceId
+  const noDevice = live.devices?.length === 0
   const view = live.device && data ? toCylinderView(live.device, data.usage, now) : null
   const bannerLevel = [CYLINDER_STATUS.LOW, CYLINDER_STATUS.CRITICAL].includes(view?.status) ? view.status : null
 
@@ -58,14 +62,21 @@ export default function Dashboard() {
           <div>
             <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">Cylinder overview</h1>
             <p className="mt-1 text-sm text-slate-600">
-              {label ?? 'Loading cylinder…'}
+              {label ?? (loading ? 'Loading cylinder…' : '')}
               {user?.isMock && <span className="ml-2 rounded bg-slate-200/70 px-1.5 py-0.5 text-xs font-medium text-slate-600">Demo data</span>}
             </p>
           </div>
-          {data && <RefreshIndicator lastUpdated={lastUpdated} refreshing={refreshing} onRefresh={refresh} now={now} />}
+          {live.device && data && <RefreshIndicator lastUpdated={lastUpdated} refreshing={refreshing} onRefresh={refresh} now={now} />}
         </div>
 
-        {loading && !view && <DashboardSkeleton />}
+        {noDevice && (
+          <Card className="flex flex-col items-center">
+            <EmptyState title="No device yet" message="Add your Smart LPG device to see its readings." />
+            <AddDeviceButton />
+          </Card>
+        )}
+
+        {loading && !view && !noDevice && <DashboardSkeleton />}
 
         {!view && !loading && error && (
           <div className="rounded-2xl border border-slate-200 bg-white shadow-sm">

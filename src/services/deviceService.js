@@ -1,5 +1,6 @@
-import { doc, onSnapshot } from 'firebase/firestore'
+import { collection, onSnapshot, query, where } from 'firebase/firestore'
 import { db } from '../config/firebase'
+import { sortDevices } from '../utils/devices'
 
 const toIso = (timestamp) => timestamp?.toDate().toISOString()
 
@@ -11,7 +12,7 @@ function toDevice(deviceId, { name, latest }) {
   }
 }
 
-export function watchDevice(deviceId, onChange, onError) {
+export function watchMyDevices(uid, onChange, onError) {
   const fail = (error) => {
     console.warn('[Smart LPG] Live device error.', error)
     onError(error)
@@ -23,11 +24,8 @@ export function watchDevice(deviceId, onChange, onError) {
   }
 
   return onSnapshot(
-    doc(db, 'devices', deviceId),
-    (snapshot) => {
-      if (snapshot.exists()) onChange(toDevice(snapshot.id, snapshot.data()))
-      else fail(Object.assign(new Error(`devices/${deviceId} does not exist.`), { code: 'device/not-found' }))
-    },
+    query(collection(db, 'devices'), where('ownerUids', 'array-contains', uid)),
+    (snapshot) => onChange(sortDevices(snapshot.docs.map((doc) => toDevice(doc.id, doc.data())))),
     fail,
   )
 }

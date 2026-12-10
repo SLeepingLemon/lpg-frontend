@@ -2,7 +2,7 @@ export const APP_NAME = 'Smart LPG'
 export const APP_TAGLINE = 'Smart Cylinder Safety & Management'
 export const COPYRIGHT = '© 2026 Smart LPG'
 
-export const DEVICE_ID = 'lpg-8cd0b2a7e06b'
+export const MAX_DEVICES = 1
 
 // Must match the mother (`mother.ino`).
 export const CYLINDER_CAPACITY_G = 500

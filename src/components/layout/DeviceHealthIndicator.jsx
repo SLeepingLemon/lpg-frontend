@@ -47,7 +47,7 @@ export default function DeviceHealthIndicator({ device, connection, loading, err
     return (
       <span className="hidden items-center gap-2 rounded-full border border-slate-200 px-3 py-1.5 text-xs text-slate-500 sm:inline-flex">
         <span className={`size-2 rounded-full bg-slate-300 ${loading ? 'animate-pulse' : ''}`} aria-hidden="true" />
-        {loading || !error ? 'Checking device…' : 'Device status unavailable'}
+        {loading ? 'Checking device…' : error ? 'Device status unavailable' : 'No device'}
       </span>
     )
   }

@@ -7,3 +7,7 @@ export function ensureAccount() {
     if (err.status !== ALREADY_EXISTS) throw err
   })
 }
+
+export function claimDevice(deviceId) {
+  return apiClient.post(`/devices/${encodeURIComponent(deviceId)}/claim`)
+}
