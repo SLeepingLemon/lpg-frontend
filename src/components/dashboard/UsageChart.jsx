@@ -23,10 +23,10 @@ function useElementWidth() {
   return [setElement, width]
 }
 
-/** Round the axis max up to a clean step so ticks read 0 / 0.1 / 0.2 … */
+/** Round the axis max up to a clean step so ticks read 0 / 10 / 20 … */
 function niceScale(maxValue) {
-  const steps = [0.05, 0.1, 0.2, 0.25, 0.5, 1, 2, 5]
-  const step = steps.find((s) => maxValue / s <= 5) ?? 10
+  const steps = [1, 2, 5, 10, 20, 50]
+  const step = steps.find((s) => maxValue / s <= 5) ?? 100
   const max = Math.max(step, Math.ceil(maxValue / step) * step)
   const ticks = []
   for (let v = 0; v <= max + 1e-9; v += step) ticks.push(Math.round(v * 100) / 100)
@@ -43,7 +43,7 @@ const parseDay = (iso) => new Date(`${iso}T00:00:00`)
 const shortDate = (iso) => parseDay(iso).toLocaleDateString('en-PH', { month: 'short', day: 'numeric' })
 const longDate = (iso) => parseDay(iso).toLocaleDateString('en-PH', { weekday: 'short', month: 'short', day: 'numeric' })
 
-/** Daily LPG usage (kg/day) with the range average, for the last 7/14/30 days. */
+/** Daily LPG usage (g/day) with the range average, for the last 7/14/30 days. */
 export default function UsageChart({ history = [], className = '' }) {
   const [range, setRange] = useState(USAGE_RANGE_OPTIONS.at(-2) ?? 14)
   const [active, setActive] = useState(null)
@@ -51,8 +51,8 @@ export default function UsageChart({ history = [], className = '' }) {
 
   const data = history.slice(-range)
   const average = averageDailyUsage(data)
-  const total = data.reduce((sum, d) => sum + (d.usedKg ?? 0), 0)
-  const { max, ticks } = niceScale(Math.max(...data.map((d) => d.usedKg), average ?? 0, 0.1))
+  const total = data.reduce((sum, d) => sum + (d.usedG ?? 0), 0)
+  const { max, ticks } = niceScale(Math.max(...data.map((d) => d.usedG), average ?? 0, 10))
 
   const plotW = Math.max(0, width - MARGIN.left - MARGIN.right)
   const plotH = HEIGHT - MARGIN.top - MARGIN.bottom
@@ -101,12 +101,12 @@ export default function UsageChart({ history = [], className = '' }) {
         <>
           <div className="flex flex-wrap gap-x-8 gap-y-1">
             <p>
-              <span className="text-2xl font-bold text-ink">{average?.toFixed(2)}</span>
-              <span className="ml-1 text-sm text-slate-500">kg/day average</span>
+              <span className="text-2xl font-bold text-ink">{average}</span>
+              <span className="ml-1 text-sm text-slate-500">g/day average</span>
             </p>
             <p>
-              <span className="text-2xl font-bold text-ink">{total.toFixed(1)}</span>
-              <span className="ml-1 text-sm text-slate-500">kg used in {data.length} days</span>
+              <span className="text-2xl font-bold text-ink">{Math.round(total)}</span>
+              <span className="ml-1 text-sm text-slate-500">g used in {data.length} days</span>
             </p>
           </div>
 
@@ -117,7 +117,7 @@ export default function UsageChart({ history = [], className = '' }) {
                 height={HEIGHT}
                 tabIndex={0}
                 role="img"
-                aria-label={`Bar chart of LPG used per day over the last ${data.length} days. Average ${average} kg per day. Use left and right arrow keys to read each day.`}
+                aria-label={`Bar chart of LPG used per day over the last ${data.length} days. Average ${average} g per day. Use left and right arrow keys to read each day.`}
                 onKeyDown={onKeyDown}
                 onBlur={() => setActive(null)}
                 onMouseLeave={() => setActive(null)}
@@ -133,17 +133,17 @@ export default function UsageChart({ history = [], className = '' }) {
                   </g>
                 ))}
                 <text x={MARGIN.left - 8} y={10} textAnchor="end" className="fill-slate-500 text-[11px]">
-                  kg
+                  g
                 </text>
 
                 {/* Bars + hit targets */}
                 {data.map((d, i) => {
                   const x = MARGIN.left + i * band + (band - barW) / 2
-                  const h = Math.max(0, MARGIN.top + plotH - y(d.usedKg))
+                  const h = Math.max(0, MARGIN.top + plotH - y(d.usedG))
                   return (
                     <g key={d.date}>
                       <path
-                        d={barPath(x, y(d.usedKg), barW, h)}
+                        d={barPath(x, y(d.usedG), barW, h)}
                         className={`transition-colors ${active === i ? 'fill-brand-700' : 'fill-brand-500'}`}
                       />
                       <rect
@@ -184,7 +184,7 @@ export default function UsageChart({ history = [], className = '' }) {
                       strokeLinejoin="round"
                       className="fill-ink stroke-white text-[11px] font-semibold"
                     >
-                      avg {average.toFixed(2)} kg
+                      avg {average} g
                     </text>
                   </g>
                 )}
@@ -197,15 +197,15 @@ export default function UsageChart({ history = [], className = '' }) {
                 className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full rounded-lg bg-ink px-2.5 py-1.5 text-xs whitespace-nowrap text-white shadow-lg"
                 style={{
                   left: Math.min(Math.max(MARGIN.left + active * band + band / 2, 60), width - 60),
-                  top: y(activeDay.usedKg) - 8,
+                  top: y(activeDay.usedG) - 8,
                 }}
               >
                 <span className="block text-white/70">{longDate(activeDay.date)}</span>
-                <span className="font-semibold">{activeDay.usedKg.toFixed(2)} kg used</span>
+                <span className="font-semibold">{activeDay.usedG} g used</span>
               </div>
             )}
             <p className="sr-only" aria-live="polite">
-              {activeDay ? `${longDate(activeDay.date)}: ${activeDay.usedKg.toFixed(2)} kilograms used` : ''}
+              {activeDay ? `${longDate(activeDay.date)}: ${activeDay.usedG} grams used` : ''}
             </p>
           </div>
 
@@ -214,14 +214,14 @@ export default function UsageChart({ history = [], className = '' }) {
             <thead>
               <tr>
                 <th scope="col">Date</th>
-                <th scope="col">kg used</th>
+                <th scope="col">g used</th>
               </tr>
             </thead>
             <tbody>
               {data.map((d) => (
                 <tr key={d.date}>
                   <td>{longDate(d.date)}</td>
-                  <td>{d.usedKg.toFixed(2)}</td>
+                  <td>{d.usedG}</td>
                 </tr>
               ))}
             </tbody>

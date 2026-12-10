@@ -20,16 +20,16 @@ export function isReadingStale(timestamp, now = Date.now(), staleMinutes = STALE
   return Number.isNaN(time) || now - time > staleMinutes * 60_000
 }
 
-/** Average kg/day over a usage history ([{ date, usedKg }]). Null when empty. */
+/** Average g/day over a usage history ([{ date, usedG }]). Null when empty. */
 export function averageDailyUsage(history) {
-  const values = (history ?? []).map((d) => d.usedKg).filter(Number.isFinite)
+  const values = (history ?? []).map((d) => d.usedG).filter(Number.isFinite)
   if (!values.length) return null
-  return round(values.reduce((sum, v) => sum + v, 0) / values.length, 2)
+  return round(values.reduce((sum, v) => sum + v, 0) / values.length, 1)
 }
 
 export function toCylinderView(device, usage, now = Date.now()) {
   const { sentAt, weight = {}, gas, tilt } = device.latest ?? {}
-  const dailyUsageG = Math.round(usage?.averageDailyUsageKg * 1000)
+  const dailyUsageG = usage?.averageDailyUsageG
   const known = [CYLINDER_STATUS.NORMAL, CYLINDER_STATUS.LOW, CYLINDER_STATUS.CRITICAL].includes(weight.level)
 
   return {

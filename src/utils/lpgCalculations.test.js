@@ -26,8 +26,8 @@ describe('isReadingStale', () => {
 })
 
 describe('averageDailyUsage', () => {
-  it('averages usedKg and ignores invalid entries', () => {
-    expect(averageDailyUsage([{ usedKg: 0.3 }, { usedKg: 0.4 }, { usedKg: null }])).toBe(0.35)
+  it('averages usedG and ignores invalid entries', () => {
+    expect(averageDailyUsage([{ usedG: 20 }, { usedG: 25 }, { usedG: null }])).toBe(22.5)
   })
   it('returns null for an empty history', () => {
     expect(averageDailyUsage([])).toBeNull()
@@ -56,7 +56,7 @@ describe('toCylinderView', () => {
     expect(toCylinderView(at({ totalKg: 0.01 }), null, NOW).status).toBe('offline')
   })
   it('estimates days from the mock usage in grams', () => {
-    expect(toCylinderView(at({ level: 'normal', lpgG: 450 }), { averageDailyUsageKg: 0.35 }, NOW)).toMatchObject({
+    expect(toCylinderView(at({ level: 'normal', lpgG: 450 }), { averageDailyUsageG: 350 }, NOW)).toMatchObject({
       dailyUsageG: 350,
       daysRemaining: 1,
     })

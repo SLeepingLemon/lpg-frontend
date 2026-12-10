@@ -24,7 +24,7 @@ export async function getAlarmHistory() {
 
 /**
  * Usage statistics used for the days-remaining estimate.
- * @returns {Promise<{cylinderId, averageDailyUsageKg, periodDays}>}
+ * @returns {Promise<{cylinderId, averageDailyUsageG, periodDays}>}
  */
 export async function getUsageSummary() {
   // TODO(backend): return apiClient.get(`/api/cylinders/${cylinderId}/usage?days=14`)
@@ -33,8 +33,8 @@ export async function getUsageSummary() {
 }
 
 /**
- * kg of LPG used per day for the last `days` full days, oldest first.
- * @returns {Promise<Array<{date: 'YYYY-MM-DD', usedKg: number}>>}
+ * Grams of LPG used per day for the last `days` full days, oldest first.
+ * @returns {Promise<Array<{date: 'YYYY-MM-DD', usedG: number}>>}
  */
 export async function getUsageHistory(days = 30) {
   // TODO(backend): return apiClient.get(`/api/cylinders/${cylinderId}/usage/daily?days=${days}`)
