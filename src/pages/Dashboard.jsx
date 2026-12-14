@@ -8,11 +8,9 @@ import CylinderDetailsCard from '../components/dashboard/CylinderDetailsCard'
 import CylinderStatusCard from '../components/dashboard/CylinderStatusCard'
 import DashboardSkeleton from '../components/dashboard/DashboardSkeleton'
 import EstimatedDaysCard from '../components/dashboard/EstimatedDaysCard'
-import LastReadingCard from '../components/dashboard/LastReadingCard'
 import LowLpgBanner from '../components/dashboard/LowLpgBanner'
 import RemainingLpgCard from '../components/dashboard/RemainingLpgCard'
 import UsageChart from '../components/dashboard/UsageChart'
-import WeightBreakdownCard from '../components/dashboard/WeightBreakdownCard'
 import AddDeviceButton from '../components/devices/AddDeviceButton'
 import { useCylinderData } from '../hooks/useCylinderData'
 import { useLiveDevice } from '../hooks/useLiveDevice'
@@ -119,11 +117,8 @@ export default function Dashboard() {
                 periodDays={data.usage?.periodDays}
                 now={now}
               />
-              <WeightBreakdownCard grossG={view.grossG} tareG={view.tareG} lpgG={view.lpgG} />
-              <LastReadingCard grossG={view.grossG} timestamp={view.lastReadingAt} isStale={view.isStale} now={now} />
-
-              <CylinderDetailsCard label={label} percent={view.percent} status={view.status} capacityG={view.capacityG} tareG={view.tareG} />
-              <UsageChart className="lg:col-span-2" history={data.usageHistory} />
+              <CylinderDetailsCard className="lg:col-span-2" label={label} percent={view.percent} status={view.status} capacityG={view.capacityG} />
+              <UsageChart className="lg:col-span-3" history={data.usageHistory} />
             </div>
 
             <AlarmHistory alarms={data.alarms} now={now} />

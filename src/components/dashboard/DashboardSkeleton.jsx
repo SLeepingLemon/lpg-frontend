@@ -13,10 +13,8 @@ export default function DashboardSkeleton() {
       <Block className="lg:col-span-2" />
       <Block />
       <Block />
-      <Block />
-      <Block />
-      <Block className="h-72" />
-      <Block className="h-72 lg:col-span-2" />
+      <Block className="lg:col-span-2" />
+      <Block className="h-72 lg:col-span-3" />
       <Block className="h-72 lg:col-span-3" />
     </div>
   )

@@ -1,4 +1,4 @@
-import { CYLINDER_CAPACITY_G, CYLINDER_TARE_G, STALE_READING_MINUTES } from '../config/constants'
+import { CYLINDER_CAPACITY_G, STALE_READING_MINUTES } from '../config/constants'
 
 // Pure functions only — no React, no I/O — so they work with mock or real data.
 
@@ -34,15 +34,12 @@ export function toCylinderView(device, usage, now = Date.now()) {
 
   return {
     lpgG: weight.lpgG,
-    grossG: weight.grossG,
-    tareG: CYLINDER_TARE_G,
     capacityG: CYLINDER_CAPACITY_G,
     percent: weight.percent,
     status: known ? weight.level : CYLINDER_STATUS.OFFLINE,
     dailyUsageG,
     daysRemaining: estimateDaysRemaining(weight.lpgG, dailyUsageG),
     isStale: isReadingStale(sentAt, now),
-    lastReadingAt: sentAt,
     gas,
     tilt,
   }

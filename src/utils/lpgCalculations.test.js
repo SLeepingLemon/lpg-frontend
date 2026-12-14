@@ -38,13 +38,17 @@ describe('toCylinderView', () => {
   it("shows the worker's values and the mother's level", () => {
     expect(toCylinderView(at({ totalKg: 0.045, level: 'low', lpgG: 45, grossG: 265, percent: 9 }), null, NOW)).toMatchObject({
       lpgG: 45,
-      grossG: 265,
-      tareG: 220,
       capacityG: 500,
       percent: 9,
       status: 'low',
       isStale: false,
     })
+  })
+  it('leaves out gross, tare and the reading time', () => {
+    const view = toCylinderView(at({ level: 'low', lpgG: 45, grossG: 265, percent: 9 }), null, NOW)
+    expect(view).not.toHaveProperty('grossG')
+    expect(view).not.toHaveProperty('tareG')
+    expect(view).not.toHaveProperty('lastReadingAt')
   })
   it('leaves weights empty while the cylinder is lifted', () => {
     const view = toCylinderView(at({ level: 'normal' }), null, NOW)

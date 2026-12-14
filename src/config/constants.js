@@ -6,7 +6,6 @@ export const MAX_DEVICES = 1
 
 // Must match the mother (`mother.ino`).
 export const CYLINDER_CAPACITY_G = 500
-export const CYLINDER_TARE_G = 220
 
 /** Low mark on the LPG bar (%): the mother's 50 g low level. */
 export const LOW_LPG_THRESHOLD_PERCENT = 10

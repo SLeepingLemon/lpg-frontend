@@ -12,9 +12,9 @@ function Row({ label, children }) {
   )
 }
 
-export default function CylinderDetailsCard({ label, percent, status, capacityG, tareG }) {
+export default function CylinderDetailsCard({ label, percent, status, capacityG, className = '' }) {
   return (
-    <Card title="Cylinder details" icon={Cylinder}>
+    <Card title="Cylinder details" icon={Cylinder} className={className}>
       <div className="flex items-center gap-5">
         <CylinderIllustration percent={percent} status={status} className="h-44 w-auto shrink-0" />
         <div className="min-w-0 flex-1">
@@ -22,8 +22,6 @@ export default function CylinderDetailsCard({ label, percent, status, capacityG,
           <p className="text-sm text-slate-600">{formatPercent(percent)} full</p>
           <dl className="mt-2 divide-y divide-slate-100">
             <Row label="Size">{formatGrams(capacityG)} LPG</Row>
-            <Row label="Tare weight">{formatGrams(tareG)}</Row>
-            <Row label="Full weight">{formatGrams(capacityG + tareG)}</Row>
           </dl>
         </div>
       </div>
