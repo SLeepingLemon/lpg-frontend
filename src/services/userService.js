@@ -11,3 +11,7 @@ export function ensureAccount() {
 export function claimDevice(deviceId) {
   return apiClient.post(`/devices/${encodeURIComponent(deviceId)}/claim`)
 }
+
+export function renameDevice(deviceId, name) {
+  return apiClient.patch(`/devices/${encodeURIComponent(deviceId)}`, { name })
+}

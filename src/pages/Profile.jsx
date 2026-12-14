@@ -1,14 +1,13 @@
-import { Camera, ChevronRight, Cpu, Trash2, UserRound } from 'lucide-react'
+import { Camera, Cpu, Trash2, UserRound } from 'lucide-react'
 import { useId, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
 import { FormAlert } from '../components/auth/AuthLayout'
 import FormField from '../components/auth/FormField'
 import Avatar from '../components/common/Avatar'
 import Button from '../components/common/Button'
 import Card from '../components/common/Card'
 import AddDeviceButton from '../components/devices/AddDeviceButton'
+import DeviceRow from '../components/devices/DeviceRow'
 import { AVATAR_MAX_UPLOAD_MB, AVATAR_SIZE_PX } from '../config/constants'
-import { ROUTES } from '../config/routes'
 import { useAuth } from '../hooks/useAuth'
 import { useLiveDevice } from '../hooks/useLiveDevice'
 import { getAuthErrorMessage } from '../utils/authErrors'
@@ -213,24 +212,7 @@ export default function Profile() {
           {devices?.length > 0 && (
             <ul className="mb-4 grid gap-2">
               {devices.map((device) => (
-                <li key={device.deviceId}>
-                  <Link
-                    to={ROUTES.dashboard}
-                    onClick={() => selectDevice(device.deviceId)}
-                    className="flex items-center gap-3 rounded-xl border border-slate-200 p-3 transition-colors hover:bg-slate-50"
-                  >
-                    <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-600">
-                      <Cpu className="size-5" aria-hidden="true" />
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className={`block truncate text-sm font-medium text-ink ${device.name ? '' : 'font-mono'}`}>
-                        {device.name ?? device.deviceId}
-                      </span>
-                      <span className="block text-xs text-slate-500">View readings</span>
-                    </span>
-                    <ChevronRight className="size-4 text-slate-400" aria-hidden="true" />
-                  </Link>
-                </li>
+                <DeviceRow key={device.deviceId} device={device} onOpen={() => selectDevice(device.deviceId)} />
               ))}
             </ul>
           )}
