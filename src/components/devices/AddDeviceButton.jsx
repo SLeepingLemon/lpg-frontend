@@ -73,8 +73,8 @@ export default function AddDeviceButton({ variant = 'primary' }) {
               <FormField
                 id="deviceId"
                 label="Device ID"
-                placeholder="lpg-a1b2c3d4e5f6"
-                helper="lpg- followed by the device's MAC address, no colons."
+                placeholder="cu-001"
+                helper="Shown on the device's setup page."
                 autoComplete="off"
                 autoFocus
                 value={value}
