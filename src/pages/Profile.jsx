@@ -11,7 +11,6 @@ import { AVATAR_MAX_UPLOAD_MB, AVATAR_SIZE_PX } from '../config/constants'
 import { ROUTES } from '../config/routes'
 import { useAuth } from '../hooks/useAuth'
 import { useLiveDevice } from '../hooks/useLiveDevice'
-import { useNotifications } from '../hooks/useNotifications'
 import { getAuthErrorMessage } from '../utils/authErrors'
 import { resizeImageToDataUrl } from '../utils/imageUtils'
 import {
@@ -35,8 +34,6 @@ const validate = (v) =>
     username: () => validateUsername(v.username),
     phone: () => validatePhone(v.phone),
   })
-
-const FIELD_LABELS = { fullName: 'name', username: 'username', phone: 'mobile number', photoURL: 'photo' }
 
 function PhotoPicker({ name, photoURL, onChange, disabled }) {
   const inputId = useId()
@@ -92,7 +89,6 @@ function PhotoPicker({ name, photoURL, onChange, disabled }) {
 export default function Profile() {
   const { user, updateProfile } = useAuth()
   const { devices, selectDevice } = useLiveDevice()
-  const { notify } = useNotifications()
   const [saved, setSaved] = useState(() => fromUser(user))
   const [values, setValues] = useState(saved)
   const [submitted, setSubmitted] = useState(false)
@@ -131,8 +127,6 @@ export default function Profile() {
       setValues(next)
       setSubmitted(false)
       setStatus({ tone: 'success', message: 'Your profile was updated.' })
-      const what = changedFields.map((f) => FIELD_LABELS[f]).join(', ')
-      notify({ type: 'profile_updated', title: 'Profile updated', message: `You changed your ${what}.` }).catch(() => {})
     } catch (err) {
       if (err?.code === 'profile/username-taken') setServerErrors({ username: getAuthErrorMessage(err) })
       else setStatus({ tone: 'error', message: getAuthErrorMessage(err) })

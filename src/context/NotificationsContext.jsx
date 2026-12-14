@@ -29,15 +29,6 @@ export function NotificationsProvider({ children }) {
     await notificationService.markAllNotificationsRead(uid).catch(refresh)
   }, [uid, mutate, refresh])
 
-  /** Mock-only helper for client-side events (e.g. profile updated). */
-  const notify = useCallback(
-    async (notification) => {
-      const created = await notificationService.addNotification(uid, notification)
-      mutate((list) => [created, ...(list ?? [])])
-    },
-    [uid, mutate],
-  )
-
   const value = useMemo(() => {
     const notifications = data ?? []
     return {
@@ -49,9 +40,8 @@ export function NotificationsProvider({ children }) {
       refresh,
       markRead,
       markAllRead,
-      notify,
     }
-  }, [data, loading, error, refresh, markRead, markAllRead, notify])
+  }, [data, loading, error, refresh, markRead, markAllRead])
 
   return <NotificationsContext.Provider value={value}>{children}</NotificationsContext.Provider>
 }

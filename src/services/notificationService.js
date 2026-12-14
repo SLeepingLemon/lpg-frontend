@@ -7,7 +7,7 @@ import { buildNotifications } from '../mocks/lpgMockData'
  *
  * Mock: stored per user in localStorage so read state survives reloads.
  * Shape: { id, type, title, message, createdAt, read }
- *   type: low_lpg | critical_lpg | device_offline | device_online | cylinder_replaced | profile_updated
+ *   type: low_lpg | critical_lpg | device_offline | device_online | cylinder_replaced
  */
 
 const MOCK_DELAY_MS = 300
@@ -50,21 +50,4 @@ export async function markNotificationRead(uid, id) {
 export async function markAllNotificationsRead(uid) {
   // TODO(backend): return apiClient.post('/api/notifications/read-all')
   writeStore(uid, readStore(uid).map((n) => ({ ...n, read: true })))
-}
-
-/**
- * Mock-only: add a notification from the client (e.g. "Profile updated").
- * TODO(backend): remove — the backend creates notifications itself.
- */
-export async function addNotification(uid, { type, title, message }) {
-  const notification = {
-    id: `ntf-${Date.now()}`,
-    type,
-    title,
-    message,
-    createdAt: new Date().toISOString(),
-    read: false,
-  }
-  writeStore(uid, [notification, ...readStore(uid)])
-  return notification
 }

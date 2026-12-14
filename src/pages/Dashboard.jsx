@@ -14,7 +14,6 @@ import RemainingLpgCard from '../components/dashboard/RemainingLpgCard'
 import UsageChart from '../components/dashboard/UsageChart'
 import WeightBreakdownCard from '../components/dashboard/WeightBreakdownCard'
 import AddDeviceButton from '../components/devices/AddDeviceButton'
-import { useAuth } from '../hooks/useAuth'
 import { useCylinderData } from '../hooks/useCylinderData'
 import { useLiveDevice } from '../hooks/useLiveDevice'
 import { useNow } from '../hooks/useNow'
@@ -42,7 +41,6 @@ function RefreshIndicator({ lastUpdated, refreshing, onRefresh, now }) {
 }
 
 export default function Dashboard() {
-  const { user } = useAuth()
   const live = useLiveDevice()
   const { data, loading: dataLoading, refreshing, error: dataError, lastUpdated, refresh } = useCylinderData()
   const now = useNow()
@@ -63,7 +61,6 @@ export default function Dashboard() {
             <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">Cylinder overview</h1>
             <p className="mt-1 text-sm text-slate-600">
               {label ?? (loading ? 'Loading cylinder…' : '')}
-              {user?.isMock && <span className="ml-2 rounded bg-slate-200/70 px-1.5 py-0.5 text-xs font-medium text-slate-600">Demo data</span>}
             </p>
           </div>
           {live.device && data && <RefreshIndicator lastUpdated={lastUpdated} refreshing={refreshing} onRefresh={refresh} now={now} />}
