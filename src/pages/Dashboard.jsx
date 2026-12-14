@@ -1,17 +1,13 @@
 import { CloudOff, RefreshCw } from 'lucide-react'
 import { useState } from 'react'
-import Card from '../components/common/Card'
-import EmptyState from '../components/common/EmptyState'
 import ErrorState from '../components/common/ErrorState'
-import AlarmHistory from '../components/dashboard/AlarmHistory'
 import CylinderDetailsCard from '../components/dashboard/CylinderDetailsCard'
 import CylinderStatusCard from '../components/dashboard/CylinderStatusCard'
 import DashboardSkeleton from '../components/dashboard/DashboardSkeleton'
 import EstimatedDaysCard from '../components/dashboard/EstimatedDaysCard'
 import LowLpgBanner from '../components/dashboard/LowLpgBanner'
 import RemainingLpgCard from '../components/dashboard/RemainingLpgCard'
-import UsageChart from '../components/dashboard/UsageChart'
-import AddDeviceButton from '../components/devices/AddDeviceButton'
+import NoDeviceCard from '../components/devices/NoDeviceCard'
 import { useCylinderData } from '../hooks/useCylinderData'
 import { useLiveDevice } from '../hooks/useLiveDevice'
 import { useNow } from '../hooks/useNow'
@@ -64,12 +60,7 @@ export default function Dashboard() {
           {live.device && data && <RefreshIndicator lastUpdated={lastUpdated} refreshing={refreshing} onRefresh={refresh} now={now} />}
         </div>
 
-        {noDevice && (
-          <Card className="flex flex-col items-center">
-            <EmptyState title="No device yet" message="Add your Smart LPG device to see its readings." />
-            <AddDeviceButton />
-          </Card>
-        )}
+        {noDevice && <NoDeviceCard />}
 
         {loading && !view && !noDevice && <DashboardSkeleton />}
 
@@ -118,10 +109,7 @@ export default function Dashboard() {
                 now={now}
               />
               <CylinderDetailsCard className="lg:col-span-2" label={label} percent={view.percent} status={view.status} capacityG={view.capacityG} />
-              <UsageChart className="lg:col-span-3" history={data.usageHistory} />
             </div>
-
-            <AlarmHistory alarms={data.alarms} now={now} />
           </div>
         )}
     </main>

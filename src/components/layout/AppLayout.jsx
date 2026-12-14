@@ -7,6 +7,7 @@ import { useAuth } from '../../hooks/useAuth'
 import { useNotifications } from '../../hooks/useNotifications'
 import Toast from '../common/Toast'
 import AppHeader from './AppHeader'
+import SectionNav from './SectionNav'
 
 /**
  * After an interactive sign-in, shows "You have N new notifications" once,
@@ -66,6 +67,7 @@ export default function AppLayout() {
       <NotificationsProvider>
         <div className="min-h-dvh bg-canvas">
           <AppHeader openMenu={openMenu} onOpenMenuChange={changeMenu} />
+          <SectionNav />
           <Outlet />
           <LoginSummary hidden={bellSeen} onView={() => changeMenu('notifications')} />
         </div>
