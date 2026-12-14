@@ -1,5 +1,6 @@
 import { Cylinder, RefreshCw } from 'lucide-react'
-import { formatGrams } from '../../utils/formatters'
+import { EXPECTED_PUBLISH_INTERVAL_MINUTES } from '../../config/constants'
+import { formatDateTime, formatDuration, formatGrams, formatTimeAgo } from '../../utils/formatters'
 import Card from '../common/Card'
 import CylinderIllustration from './CylinderIllustration'
 
@@ -12,7 +13,7 @@ function Row({ label, children }) {
   )
 }
 
-export default function CylinderDetailsCard({ label, deviceId, percent, status, capacityG, className = '' }) {
+export default function CylinderDetailsCard({ label, deviceId, lastReadingAt, now, percent, status, capacityG, className = '' }) {
   return (
     <Card title="Cylinder details" icon={Cylinder} className={className}>
       <div className="flex items-center gap-5">
@@ -22,6 +23,11 @@ export default function CylinderDetailsCard({ label, deviceId, percent, status, 
           <dl className="mt-2 divide-y divide-slate-100">
             <Row label="Size">{formatGrams(capacityG)} LPG</Row>
             <Row label="Device ID"><span className="font-mono break-all">{deviceId}</span></Row>
+            <Row label="Last reading">
+              {formatTimeAgo(lastReadingAt, now)}
+              <span className="font-normal text-slate-500"> · {formatDateTime(lastReadingAt)}</span>
+            </Row>
+            <Row label="Sends data every">{formatDuration(EXPECTED_PUBLISH_INTERVAL_MINUTES * 60)}</Row>
           </dl>
         </div>
       </div>

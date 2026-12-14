@@ -44,3 +44,9 @@ export const SEVERITY_META = {
   warning: { label: 'Warning', icon: TriangleAlert, badge: 'bg-amber-50 text-amber-800 ring-amber-600/30' },
   critical: { label: 'Critical', icon: OctagonAlert, badge: 'bg-red-50 text-red-800 ring-red-600/30' },
 }
+
+export const CONNECTION_META = {
+  online: { label: 'Online', dot: 'bg-emerald-500', badge: 'bg-emerald-50 text-emerald-800 ring-emerald-600/25' },
+  offline: { label: 'Offline', dot: 'bg-slate-400', badge: 'bg-slate-100 text-slate-700 ring-slate-400/40' },
+  unknown: { label: 'Unknown', dot: 'bg-slate-300', badge: 'bg-white text-slate-600 ring-slate-300' },
+}

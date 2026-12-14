@@ -1,11 +1,12 @@
 import { Activity } from 'lucide-react'
 import { CYLINDER_STATUS } from '../../utils/lpgCalculations'
 import Card from '../common/Card'
-import { CYLINDER_STATUS_META } from '../common/statusConfig'
+import { CONNECTION_META, CYLINDER_STATUS_META } from '../common/statusConfig'
 
-export default function CylinderStatusCard({ status, gas, tilt, className = '' }) {
+export default function CylinderStatusCard({ status, gas, tilt, connection, className = '' }) {
   const meta = CYLINDER_STATUS_META[status]
   const Icon = meta.icon
+  const online = CONNECTION_META[connection ?? 'unknown']
   const urgent = status === CYLINDER_STATUS.CRITICAL
   const leak = gas?.status === 'alarm'
   const tilted = tilt?.status === 'tilted'
@@ -13,9 +14,15 @@ export default function CylinderStatusCard({ status, gas, tilt, className = '' }
     ['Gas', leak ? 'High' : gas?.status === 'normal' ? 'Low' : '—', leak ? 'text-red-700' : 'text-ink'],
     ['Tilt', tilted ? 'High' : tilt?.status === 'flat' ? 'Low' : '—', tilted ? 'text-amber-700' : 'text-ink'],
   ]
+  const connectionBadge = (
+    <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold whitespace-nowrap ring-1 ring-inset ${online.badge}`}>
+      <span className={`size-2 rounded-full ${online.dot}`} aria-hidden="true" />
+      {online.label}
+    </span>
+  )
 
   return (
-    <Card title="Cylinder status" icon={Activity} className={className}>
+    <Card title="Cylinder status" icon={Activity} action={connectionBadge} className={className}>
       <div className="flex items-start gap-4">
         <span className={`flex size-14 shrink-0 items-center justify-center rounded-2xl ring-1 ring-inset ${meta.badge}`}>
           <Icon className="size-7" aria-hidden="true" />

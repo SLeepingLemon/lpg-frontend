@@ -95,10 +95,10 @@ export default function Dashboard() {
                 capacityG={view.capacityG}
                 status={view.status}
               />
-              <CylinderStatusCard status={view.status} gas={view.gas} tilt={view.tilt} />
+              <CylinderStatusCard status={view.status} gas={view.gas} tilt={view.tilt} connection={live.connection} />
 
               <EstimatedDaysCard daysRemaining={view.daysRemaining} now={now} />
-              <CylinderDetailsCard className="lg:col-span-2" label={label} deviceId={live.device.deviceId} percent={view.percent} status={view.status} capacityG={view.capacityG} />
+              <CylinderDetailsCard className="lg:col-span-2" label={label} deviceId={live.device.deviceId} lastReadingAt={live.device.latest?.sentAt} now={now} percent={view.percent} status={view.status} capacityG={view.capacityG} />
             </div>
           </div>
         )}

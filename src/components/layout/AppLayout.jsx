@@ -53,7 +53,7 @@ export default function AppLayout() {
   useEffect(() => {
     window.scrollTo(0, 0)
   }, [pathname])
-  const [openMenu, setOpenMenu] = useState(null) // 'device' | 'notifications' | null
+  const [openMenu, setOpenMenu] = useState(null) // 'notifications' | null
   // Once the bell has been opened the login summary has done its job.
   const [bellSeen, setBellSeen] = useState(false)
 

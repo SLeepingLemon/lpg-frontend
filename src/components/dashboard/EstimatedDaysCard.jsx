@@ -1,4 +1,4 @@
-import { CalendarDays } from 'lucide-react'
+import { CalendarDays, Info } from 'lucide-react'
 import { CYLINDER_CAPACITY_G, FULL_CYLINDER_DAYS } from '../../config/constants'
 import Card from '../common/Card'
 
@@ -21,8 +21,9 @@ export default function EstimatedDaysCard({ daysRemaining, now }) {
       ) : (
         <p className="text-sm text-slate-600">No weight reading yet.</p>
       )}
-      <p className="mt-4 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600">
-        Days left = gas left ÷ {CYLINDER_CAPACITY_G} g × {FULL_CYLINDER_DAYS} days, the same rule as the device screen.
+      <p className="mt-4 flex items-center gap-2 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600">
+        <Info className="size-3.5 shrink-0 text-brand-500" aria-hidden="true" />
+        Days left = remaining gas ÷ {CYLINDER_CAPACITY_G} g × {FULL_CYLINDER_DAYS}
       </p>
     </Card>
   )
