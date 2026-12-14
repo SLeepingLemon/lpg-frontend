@@ -1,6 +1,7 @@
 import { BellRing, ChartColumn, LayoutDashboard } from 'lucide-react'
 import { NavLink, useLocation } from 'react-router-dom'
 import { ROUTES } from '../../config/routes'
+import { useLiveDevice } from '../../hooks/useLiveDevice'
 
 const SECTIONS = [
   { to: ROUTES.dashboard, label: 'Dashboard', icon: LayoutDashboard },
@@ -10,7 +11,8 @@ const SECTIONS = [
 
 export default function SectionNav() {
   const { pathname } = useLocation()
-  if (!SECTIONS.some(({ to }) => to === pathname)) return null
+  const { devices } = useLiveDevice()
+  if (devices?.length === 0 || !SECTIONS.some(({ to }) => to === pathname)) return null
 
   return (
     <nav aria-label="Sections" className="bg-canvas/95 pt-4 pb-1 backdrop-blur-sm sm:sticky sm:top-16 sm:z-10 sm:pt-6">

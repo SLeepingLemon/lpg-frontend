@@ -1,6 +1,7 @@
 import { Cylinder } from 'lucide-react'
 
 export default function DeviceHeading({ label, title, children }) {
+  if (!label) return null
   return (
     <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
       <div className="flex min-w-0 items-center gap-3">
