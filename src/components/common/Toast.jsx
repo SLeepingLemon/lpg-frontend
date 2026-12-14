@@ -1,5 +1,7 @@
 import { X } from 'lucide-react'
 import { useEffect } from 'react'
+import { createPortal } from 'react-dom'
+import { toastStack } from '../../utils/toastStack'
 
 /** Bottom-right message that auto-hides. `action` is an optional { label, onClick }. */
 export default function Toast({ icon: Icon, title, message, action, onClose, durationMs = 8000 }) {
@@ -9,11 +11,11 @@ export default function Toast({ icon: Icon, title, message, action, onClose, dur
     return () => clearTimeout(id)
   }, [onClose, durationMs])
 
-  return (
+  return createPortal(
     <div
       role="status"
       aria-live="polite"
-      className="fixed inset-x-4 bottom-4 z-40 flex items-start gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xl sm:inset-x-auto sm:right-6 sm:bottom-6 sm:w-96"
+      className="pointer-events-auto flex items-start gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xl"
     >
       {Icon && (
         <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand-accent/14 text-brand-600">
@@ -36,6 +38,7 @@ export default function Toast({ icon: Icon, title, message, action, onClose, dur
       <button type="button" onClick={onClose} aria-label="Dismiss" className="-m-1 rounded-lg p-1.5 text-slate-500 hover:bg-slate-100">
         <X className="size-4" aria-hidden="true" />
       </button>
-    </div>
+    </div>,
+    toastStack(),
   )
 }

@@ -3,9 +3,11 @@ import ProtectedRoute from './components/auth/ProtectedRoute'
 import PublicOnlyRoute from './components/auth/PublicOnlyRoute'
 import AppLayout from './components/layout/AppLayout'
 import { ROUTES } from './config/routes'
+import AlarmHistory from './pages/AlarmHistory'
 import Dashboard from './pages/Dashboard'
 import NotFound from './pages/NotFound'
 import Profile from './pages/Profile'
+import Usage from './pages/Usage'
 import Login from './pages/auth/Login'
 import Register from './pages/auth/Register'
 
@@ -23,6 +25,8 @@ export default function App() {
         <Route element={<AppLayout />}>
           <Route path={ROUTES.home} element={<Navigate to={ROUTES.dashboard} replace />} />
           <Route path={ROUTES.dashboard} element={<Dashboard />} />
+          <Route path={ROUTES.history} element={<AlarmHistory />} />
+          <Route path={ROUTES.usage} element={<Usage />} />
           <Route path={ROUTES.profile} element={<Profile />} />
         </Route>
       </Route>

@@ -1,17 +1,14 @@
 import { CloudOff, RefreshCw } from 'lucide-react'
 import { useState } from 'react'
-import Card from '../components/common/Card'
-import EmptyState from '../components/common/EmptyState'
 import ErrorState from '../components/common/ErrorState'
-import AlarmHistory from '../components/dashboard/AlarmHistory'
 import CylinderDetailsCard from '../components/dashboard/CylinderDetailsCard'
 import CylinderStatusCard from '../components/dashboard/CylinderStatusCard'
 import DashboardSkeleton from '../components/dashboard/DashboardSkeleton'
 import EstimatedDaysCard from '../components/dashboard/EstimatedDaysCard'
 import LowLpgBanner from '../components/dashboard/LowLpgBanner'
 import RemainingLpgCard from '../components/dashboard/RemainingLpgCard'
-import UsageChart from '../components/dashboard/UsageChart'
-import AddDeviceButton from '../components/devices/AddDeviceButton'
+import NoDeviceCard from '../components/devices/NoDeviceCard'
+import DeviceHeading from '../components/layout/DeviceHeading'
 import { useCylinderData } from '../hooks/useCylinderData'
 import { useLiveDevice } from '../hooks/useLiveDevice'
 import { useNow } from '../hooks/useNow'
@@ -54,22 +51,11 @@ export default function Dashboard() {
 
   return (
     <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-        <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">Cylinder overview</h1>
-            <p className="mt-1 text-sm text-slate-600">
-              {label ?? (loading ? 'Loading cylinder…' : '')}
-            </p>
-          </div>
+        <DeviceHeading label={label ?? (loading ? 'Loading cylinder…' : '')} title="Dashboard">
           {live.device && data && <RefreshIndicator lastUpdated={lastUpdated} refreshing={refreshing} onRefresh={refresh} now={now} />}
-        </div>
+        </DeviceHeading>
 
-        {noDevice && (
-          <Card className="flex flex-col items-center">
-            <EmptyState title="No device yet" message="Add your Smart LPG device to see its readings." />
-            <AddDeviceButton />
-          </Card>
-        )}
+        {noDevice && <NoDeviceCard />}
 
         {loading && !view && !noDevice && <DashboardSkeleton />}
 
@@ -109,7 +95,7 @@ export default function Dashboard() {
                 capacityG={view.capacityG}
                 status={view.status}
               />
-              <CylinderStatusCard status={view.status} lpgG={view.lpgG} gas={view.gas} tilt={view.tilt} />
+              <CylinderStatusCard status={view.status} gas={view.gas} tilt={view.tilt} />
 
               <EstimatedDaysCard
                 daysRemaining={view.daysRemaining}
@@ -118,10 +104,7 @@ export default function Dashboard() {
                 now={now}
               />
               <CylinderDetailsCard className="lg:col-span-2" label={label} percent={view.percent} status={view.status} capacityG={view.capacityG} />
-              <UsageChart className="lg:col-span-3" history={data.usageHistory} />
             </div>
-
-            <AlarmHistory alarms={data.alarms} now={now} />
           </div>
         )}
     </main>
