@@ -38,7 +38,7 @@ export default function AppHeader({ openMenu, onOpenMenuChange }) {
     <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur-sm">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
         <Link to={ROUTES.dashboard} className="flex items-center gap-3 rounded-xl" aria-label={`${APP_NAME} dashboard`}>
-          <Logo className="size-9 text-sm" />
+          <Logo className="size-9" />
           <span className="hidden leading-tight sm:block">
             <span className="block font-bold text-ink">{APP_NAME}</span>
             <span className="block text-xs text-slate-500">Cylinder monitor</span>

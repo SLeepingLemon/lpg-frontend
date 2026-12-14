@@ -13,7 +13,7 @@ const heroPhoto = Object.values(photoModules)[0]
 function Brand() {
   return (
     <div>
-      <Logo tone="light" className="size-12 text-lg" />
+      <Logo className="size-12" />
       <p className="mt-5 text-3xl font-bold tracking-tight text-white">{APP_NAME}</p>
       <p className="mt-1 text-[11px] font-semibold tracking-[0.14em] text-white/75 uppercase">{APP_TAGLINE}</p>
     </div>

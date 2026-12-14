@@ -1,12 +1,4 @@
-/** "SL" logo mark. `tone="light"` for dark backgrounds. */
-export default function Logo({ tone = 'brand', className = 'size-10 text-base' }) {
-  const styles =
-    tone === 'light'
-      ? 'bg-white/15 text-white ring-1 ring-white/30'
-      : 'bg-brand-500 text-white'
-  return (
-    <span aria-hidden="true" className={`inline-flex shrink-0 items-center justify-center rounded-xl font-bold ${styles} ${className}`}>
-      SL
-    </span>
-  )
+/** Logo mark: `Smart LPG Project.png` cropped to 256 px (`public/logo.png`). */
+export default function Logo({ className = 'size-10' }) {
+  return <img src="/logo.png" alt="" aria-hidden="true" className={`shrink-0 rounded-xl ${className}`} />
 }
