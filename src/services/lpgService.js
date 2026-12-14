@@ -34,7 +34,7 @@ export async function getUsageSummary() {
 
 /**
  * Grams of LPG used per day for the last `days` full days, oldest first.
- * @returns {Promise<Array<{date: 'YYYY-MM-DD', usedG: number}>>}
+ * @returns {Promise<Array<{date: 'YYYY-MM-DD', usedG: number | null}>>}
  */
 export async function getUsageHistory(days = 30) {
   // TODO(backend): return apiClient.get(`/api/cylinders/${cylinderId}/usage/daily?days=${days}`)

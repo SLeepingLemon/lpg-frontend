@@ -7,14 +7,14 @@ const minutesAgo = (m) => new Date(Date.now() - m * MINUTE).toISOString()
 const hoursAgo = (h) => minutesAgo(h * 60)
 const daysAgo = (d) => minutesAgo(d * 24 * 60)
 
-const USAGE_PERIOD_DAYS = 14
+const USAGE_DAYS = 3
 
 export function buildUsageSummary() {
-  const history = buildUsageHistory(USAGE_PERIOD_DAYS)
+  const history = buildUsageHistory(USAGE_DAYS)
   return {
     cylinderId: 'cyl-001',
     averageDailyUsageG: Math.round(history.reduce((sum, day) => sum + day.usedG, 0) / history.length),
-    periodDays: USAGE_PERIOD_DAYS,
+    periodDays: USAGE_DAYS,
   }
 }
 
@@ -24,18 +24,24 @@ function seeded(n) {
   return x - Math.floor(x)
 }
 
-/** Grams used per day for the last `days` full days (oldest first, today excluded); 15–30 g, more on weekends. */
+/** Grams used per day for the last `days` full days (oldest first, today excluded); only the last 3 have usage (15–30 g, rising to the newest), the rest `null`. */
 export function buildUsageHistory(days = 30) {
   const today = new Date()
   today.setHours(0, 0, 0, 0)
-  return Array.from({ length: days }, (_, i) => {
+  const history = Array.from({ length: days }, (_, i) => {
     const date = new Date(today.getFullYear(), today.getMonth(), today.getDate() - (days - i))
     const dayNumber = Math.floor(date.getTime() / DAY)
     const weekend = date.getDay() === 0 || date.getDay() === 6
     const usedG = 15 + seeded(dayNumber) * 12 + (weekend ? 3 : 0)
     const isoDate = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
-    return { date: isoDate, usedG: Math.round(usedG) }
+    return { date: isoDate, usedG: i < days - USAGE_DAYS ? null : Math.round(usedG) }
   })
+  const recent = history.slice(-USAGE_DAYS)
+  const rising = recent.map((d) => d.usedG).sort((a, b) => a - b)
+  recent.forEach((d, i) => {
+    d.usedG = rising[i]
+  })
+  return history
 }
 
 export function buildAlarmHistory() {

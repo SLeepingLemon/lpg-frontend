@@ -47,7 +47,7 @@ const longDate = (iso) => parseDay(iso).toLocaleDateString('en-PH', { weekday: '
 function UsageBars({ data, average }) {
   const [active, setActive] = useState(null)
   const [containerRef, width] = useElementWidth()
-  const { max, ticks } = niceScale(Math.max(...data.map((d) => d.usedG), average ?? 0, 10))
+  const { max, ticks } = niceScale(Math.max(...data.map((d) => d.usedG ?? 0), average ?? 0, 10))
 
   const plotW = Math.max(0, width - MARGIN.left - MARGIN.right)
   const plotH = HEIGHT - MARGIN.top - MARGIN.bottom
@@ -160,11 +160,11 @@ function UsageBars({ data, average }) {
             }}
           >
             <span className="block text-white/70">{longDate(activeDay.date)}</span>
-            <span className="font-semibold">{activeDay.usedG} g used</span>
+            <span className="font-semibold">{activeDay.usedG === null ? 'No data' : `${activeDay.usedG} g used`}</span>
           </div>
         )}
         <p className="sr-only" aria-live="polite">
-          {activeDay ? `${longDate(activeDay.date)}: ${activeDay.usedG} grams used` : ''}
+          {activeDay ? `${longDate(activeDay.date)}: ${activeDay.usedG === null ? 'no data' : `${activeDay.usedG} grams used`}` : ''}
         </p>
       </div>
 
@@ -180,7 +180,7 @@ function UsageBars({ data, average }) {
           {data.map((d) => (
             <tr key={d.date}>
               <td>{longDate(d.date)}</td>
-              <td>{d.usedG}</td>
+              <td>{d.usedG ?? 'No data'}</td>
             </tr>
           ))}
         </tbody>
