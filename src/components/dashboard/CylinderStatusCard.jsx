@@ -10,8 +10,8 @@ export default function CylinderStatusCard({ status, gas, tilt, className = '' }
   const leak = gas?.status === 'alarm'
   const tilted = tilt?.status === 'tilted'
   const rows = [
-    ['Gas', leak ? 'Leak detected' : gas?.status === 'normal' ? 'Normal' : '—', leak ? 'text-red-700' : 'text-ink'],
-    ['Tilt', tilted ? `Tilted ${Math.round(tilt.angleDeg)}°` : tilt?.status === 'flat' ? 'Flat' : '—', tilted ? 'text-amber-700' : 'text-ink'],
+    ['Gas', leak ? 'High' : gas?.status === 'normal' ? 'Low' : '—', leak ? 'text-red-700' : 'text-ink'],
+    ['Tilt', tilted ? 'High' : tilt?.status === 'flat' ? 'Low' : '—', tilted ? 'text-amber-700' : 'text-ink'],
   ]
 
   return (

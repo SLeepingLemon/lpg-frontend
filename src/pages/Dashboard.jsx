@@ -103,7 +103,7 @@ export default function Dashboard() {
                 periodDays={data.usage?.periodDays}
                 now={now}
               />
-              <CylinderDetailsCard className="lg:col-span-2" label={label} percent={view.percent} status={view.status} capacityG={view.capacityG} />
+              <CylinderDetailsCard className="lg:col-span-2" label={label} deviceId={live.device.deviceId} percent={view.percent} status={view.status} capacityG={view.capacityG} />
             </div>
           </div>
         )}

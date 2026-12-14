@@ -12,7 +12,7 @@ function Row({ label, children }) {
   )
 }
 
-export default function CylinderDetailsCard({ label, percent, status, capacityG, className = '' }) {
+export default function CylinderDetailsCard({ label, deviceId, percent, status, capacityG, className = '' }) {
   return (
     <Card title="Cylinder details" icon={Cylinder} className={className}>
       <div className="flex items-center gap-5">
@@ -21,6 +21,7 @@ export default function CylinderDetailsCard({ label, percent, status, capacityG,
           <p className="font-semibold text-ink">{label}</p>
           <dl className="mt-2 divide-y divide-slate-100">
             <Row label="Size">{formatGrams(capacityG)} LPG</Row>
+            <Row label="Device ID"><span className="font-mono break-all">{deviceId}</span></Row>
           </dl>
         </div>
       </div>

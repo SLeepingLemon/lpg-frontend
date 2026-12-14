@@ -189,7 +189,7 @@ function UsageBars({ data, average }) {
   )
 }
 
-const PERIODS = { 7: ['Week', "This week's usage"], 14: ['2 weeks', 'Last 2 weeks of usage'], 30: ['Month', "This month's usage"] }
+const PERIODS = { 7: 'Week', 14: '2 weeks', 30: 'Month' }
 
 /** Daily LPG usage (g/day) with the range average, for the last 7/14/30 days. */
 export default function UsageChart({ history = [], className = '' }) {
@@ -211,14 +211,14 @@ export default function UsageChart({ history = [], className = '' }) {
             range === days ? 'bg-white text-ink shadow-sm' : 'text-slate-600 hover:text-ink'
           }`}
         >
-          {PERIODS[days]?.[0] ?? `${days} days`}
+          {PERIODS[days] ?? `${days} days`}
         </button>
       ))}
     </div>
   )
 
   return (
-    <Card title={PERIODS[range]?.[1] ?? 'Usage'} icon={ChartColumn} action={rangeControl} className={className}>
+    <Card title="Consumption graph" icon={ChartColumn} action={rangeControl} className={className}>
       {data.length === 0 ? (
         <EmptyState icon={ChartColumn} title="No usage history yet" message="Daily usage appears after the first full day of readings." />
       ) : (
