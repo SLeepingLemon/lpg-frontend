@@ -1,4 +1,12 @@
-const REQUIRED = ['VERCEL_TOKEN', 'VERCEL_ORG_ID', 'VERCEL_PROJECT_ID', 'VITE_FIREBASE_API_KEY', 'VITE_API_BASE_URL']
+const isPreview = process.argv.includes('--preview')
+const REQUIRED = [
+  'VERCEL_TOKEN',
+  'VERCEL_ORG_ID',
+  'VERCEL_PROJECT_ID',
+  'VITE_FIREBASE_API_KEY',
+  'VITE_API_BASE_URL',
+  ...(isPreview ? ['VERCEL_PREVIEW_DOMAIN'] : []),
+]
 
 const env = (name) => process.env[name]?.trim() ?? ''
 
@@ -13,7 +21,18 @@ const buildEnvArgs = Object.keys(process.env)
   .flatMap((name) => ['--build-env', `${name}=${env(name)}`])
 
 // VERCEL_TOKEN, VERCEL_ORG_ID and VERCEL_PROJECT_ID reach the CLI through the inherited environment.
-const vercel = Bun.spawn([process.execPath, 'x', 'vercel', 'deploy', '--prod', ...buildEnvArgs], {
-  stdio: ['inherit', 'inherit', 'inherit'],
-})
-process.exit(await vercel.exited)
+async function vercel(args, stdout = 'inherit') {
+  const proc = Bun.spawn([process.execPath, 'x', 'vercel', ...args], { stdin: 'inherit', stdout, stderr: 'inherit' })
+  const output = stdout === 'pipe' ? await new Response(proc.stdout).text() : ''
+  const code = await proc.exited
+  if (code !== 0) process.exit(code)
+  return output.trim()
+}
+
+if (isPreview) {
+  const previewUrl = await vercel(['deploy', ...buildEnvArgs], 'pipe')
+  await vercel(['alias', 'set', previewUrl, env('VERCEL_PREVIEW_DOMAIN')])
+  console.log(`\nPreview: https://${env('VERCEL_PREVIEW_DOMAIN')}`)
+} else {
+  await vercel(['deploy', '--prod', ...buildEnvArgs])
+}
