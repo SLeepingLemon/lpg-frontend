@@ -2,7 +2,7 @@
 export const ROUTES = {
   home: '/',
   dashboard: '/dashboard',
-  alarmHistory: '/alarm-history',
+  history: '/history',
   usage: '/usage',
   login: '/login',
   register: '/register',

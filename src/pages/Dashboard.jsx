@@ -8,6 +8,7 @@ import EstimatedDaysCard from '../components/dashboard/EstimatedDaysCard'
 import LowLpgBanner from '../components/dashboard/LowLpgBanner'
 import RemainingLpgCard from '../components/dashboard/RemainingLpgCard'
 import NoDeviceCard from '../components/devices/NoDeviceCard'
+import DeviceHeading from '../components/layout/DeviceHeading'
 import { useCylinderData } from '../hooks/useCylinderData'
 import { useLiveDevice } from '../hooks/useLiveDevice'
 import { useNow } from '../hooks/useNow'
@@ -50,15 +51,9 @@ export default function Dashboard() {
 
   return (
     <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-        <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">Cylinder overview</h1>
-            <p className="mt-1 text-sm text-slate-600">
-              {label ?? (loading ? 'Loading cylinder…' : '')}
-            </p>
-          </div>
+        <DeviceHeading label={label ?? (loading ? 'Loading cylinder…' : '')} title="Dashboard">
           {live.device && data && <RefreshIndicator lastUpdated={lastUpdated} refreshing={refreshing} onRefresh={refresh} now={now} />}
-        </div>
+        </DeviceHeading>
 
         {noDevice && <NoDeviceCard />}
 
@@ -100,7 +95,7 @@ export default function Dashboard() {
                 capacityG={view.capacityG}
                 status={view.status}
               />
-              <CylinderStatusCard status={view.status} lpgG={view.lpgG} gas={view.gas} tilt={view.tilt} />
+              <CylinderStatusCard status={view.status} gas={view.gas} tilt={view.tilt} />
 
               <EstimatedDaysCard
                 daysRemaining={view.daysRemaining}

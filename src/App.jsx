@@ -25,7 +25,7 @@ export default function App() {
         <Route element={<AppLayout />}>
           <Route path={ROUTES.home} element={<Navigate to={ROUTES.dashboard} replace />} />
           <Route path={ROUTES.dashboard} element={<Dashboard />} />
-          <Route path={ROUTES.alarmHistory} element={<AlarmHistory />} />
+          <Route path={ROUTES.history} element={<AlarmHistory />} />
           <Route path={ROUTES.usage} element={<Usage />} />
           <Route path={ROUTES.profile} element={<Profile />} />
         </Route>

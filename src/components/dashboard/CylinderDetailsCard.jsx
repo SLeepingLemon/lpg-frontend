@@ -1,5 +1,5 @@
 import { Cylinder, RefreshCw } from 'lucide-react'
-import { formatGrams, formatPercent } from '../../utils/formatters'
+import { formatGrams } from '../../utils/formatters'
 import Card from '../common/Card'
 import CylinderIllustration from './CylinderIllustration'
 
@@ -19,7 +19,6 @@ export default function CylinderDetailsCard({ label, percent, status, capacityG,
         <CylinderIllustration percent={percent} status={status} className="h-44 w-auto shrink-0" />
         <div className="min-w-0 flex-1">
           <p className="font-semibold text-ink">{label}</p>
-          <p className="text-sm text-slate-600">{formatPercent(percent)} full</p>
           <dl className="mt-2 divide-y divide-slate-100">
             <Row label="Size">{formatGrams(capacityG)} LPG</Row>
           </dl>

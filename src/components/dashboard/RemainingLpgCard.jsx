@@ -11,12 +11,10 @@ export default function RemainingLpgCard({ percent, lpgG, capacityG, status, cla
 
   return (
     <Card title="Remaining LPG" icon={Gauge} action={<StatusBadge status={status} />} className={className}>
-      <div className="flex flex-wrap items-end gap-x-6 gap-y-2">
-        <p className="text-6xl font-bold tracking-tight text-ink tabular-nums">{formatPercent(percent)}</p>
-        <p className="pb-2 text-lg text-slate-600">
-          <span className="font-semibold text-ink tabular-nums">{formatGrams(lpgG)}</span> of {formatGrams(capacityG)}
-        </p>
-      </div>
+      <p className="text-6xl font-bold tracking-tight text-ink tabular-nums">{formatGrams(lpgG)}</p>
+      <p className="mt-2 text-lg text-slate-600">
+        <span className="font-semibold text-ink tabular-nums">{formatPercent(percent)}</span> of {formatGrams(capacityG)}
+      </p>
 
       <div className="mt-6">
         <div
@@ -35,7 +33,6 @@ export default function RemainingLpgCard({ percent, lpgG, capacityG, status, cla
           ))}
         </div>
         <div className="relative mt-2 h-4 text-xs text-slate-500" aria-hidden="true">
-          <span className="absolute left-0">Empty</span>
           <span className="absolute -translate-x-1/2" style={{ left: `${LOW_LPG_THRESHOLD_PERCENT}%` }}>
             Low {LOW_LPG_THRESHOLD_PERCENT}%
           </span>

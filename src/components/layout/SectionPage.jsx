@@ -1,6 +1,7 @@
 import ErrorState from '../common/ErrorState'
 import Spinner from '../common/Spinner'
 import NoDeviceCard from '../devices/NoDeviceCard'
+import DeviceHeading from './DeviceHeading'
 import { useCylinderData } from '../../hooks/useCylinderData'
 import { useLiveDevice } from '../../hooks/useLiveDevice'
 import { useNow } from '../../hooks/useNow'
@@ -27,10 +28,7 @@ export default function SectionPage({ title, children }) {
 
   return (
     <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">{title}</h1>
-        <p className="mt-1 text-sm text-slate-600">{label}</p>
-      </div>
+      <DeviceHeading label={label} title={title} />
       {content}
     </main>
   )
