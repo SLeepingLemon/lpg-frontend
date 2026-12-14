@@ -46,7 +46,7 @@ export default function Dashboard() {
   const error = live.error ?? dataError
   const label = live.device?.name ?? live.device?.deviceId
   const noDevice = live.devices?.length === 0
-  const view = live.device && data ? toCylinderView(live.device, data.usage, now) : null
+  const view = live.device && data ? toCylinderView(live.device, now) : null
   const bannerLevel = [CYLINDER_STATUS.LOW, CYLINDER_STATUS.CRITICAL].includes(view?.status) ? view.status : null
 
   return (
@@ -97,12 +97,7 @@ export default function Dashboard() {
               />
               <CylinderStatusCard status={view.status} gas={view.gas} tilt={view.tilt} />
 
-              <EstimatedDaysCard
-                daysRemaining={view.daysRemaining}
-                dailyUsageG={view.dailyUsageG}
-                periodDays={data.usage?.periodDays}
-                now={now}
-              />
+              <EstimatedDaysCard daysRemaining={view.daysRemaining} now={now} />
               <CylinderDetailsCard className="lg:col-span-2" label={label} deviceId={live.device.deviceId} percent={view.percent} status={view.status} capacityG={view.capacityG} />
             </div>
           </div>

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { buildUsageHistory, buildUsageSummary } from './lpgMockData'
+import { buildUsageHistory } from './lpgMockData'
 
 describe('usage mock on Dec 27', () => {
   beforeEach(() => {
@@ -22,16 +22,9 @@ describe('usage mock on Dec 27', () => {
     expect(history.filter((d) => d.usedG !== null).map((d) => d.date)).toEqual(['2026-12-24', '2026-12-25', '2026-12-26'])
   })
 
-  it('rises from the oldest to the newest of the 3 days', () => {
+  it('rises from the oldest to the newest of the 3 days, 15–19 g each', () => {
     const used = buildUsageHistory(7).slice(-3).map((d) => d.usedG)
     expect(used).toEqual([...used].sort((a, b) => a - b))
-  })
-
-  it('averages days left over those 3 days', () => {
-    const last3 = buildUsageHistory(3).map((d) => d.usedG)
-    expect(buildUsageSummary()).toMatchObject({
-      periodDays: 3,
-      averageDailyUsageG: Math.round((last3[0] + last3[1] + last3[2]) / 3),
-    })
+    expect(used.every((g) => g >= 15 && g <= 19)).toBe(true)
   })
 })

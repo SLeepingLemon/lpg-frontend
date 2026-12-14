@@ -1,4 +1,4 @@
-import { buildAlarmHistory, buildUsageHistory, buildUsageSummary } from '../mocks/lpgMockData'
+import { buildAlarmHistory, buildUsageHistory } from '../mocks/lpgMockData'
 // import { apiClient } from './apiClient'   // ← uncomment when the Express API is ready
 
 /**
@@ -20,16 +20,6 @@ export async function getAlarmHistory() {
   // TODO(backend): return apiClient.get(`/api/cylinders/${cylinderId}/alarms?limit=20`)
   await delay(MOCK_DELAY_MS)
   return buildAlarmHistory().sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))
-}
-
-/**
- * Usage statistics used for the days-remaining estimate.
- * @returns {Promise<{cylinderId, averageDailyUsageG, periodDays}>}
- */
-export async function getUsageSummary() {
-  // TODO(backend): return apiClient.get(`/api/cylinders/${cylinderId}/usage?days=14`)
-  await delay(MOCK_DELAY_MS)
-  return buildUsageSummary()
 }
 
 /**

@@ -6,12 +6,9 @@ export const MAX_DEVICES = 1
 
 // Must match the mother (`mother.ino`).
 export const CYLINDER_CAPACITY_G = 500
-
-/** Low mark on the LPG bar (%): the mother's 50 g low level. */
-export const LOW_LPG_THRESHOLD_PERCENT = 10
-
-/** Critical mark on the LPG bar (%): the mother's 25 g critical level. */
-export const CRITICAL_LPG_THRESHOLD_PERCENT = 5
+export const FULL_CYLINDER_DAYS = 30
+export const LOW_LPG_G = 10
+export const CRITICAL_LPG_G = 5
 
 /**
  * How often the ESP32 is expected to send data (minutes). NOT FINAL — change

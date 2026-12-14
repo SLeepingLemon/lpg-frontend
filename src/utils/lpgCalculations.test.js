@@ -7,11 +7,11 @@ const minutesAgo = (m) => new Date(NOW - m * 60_000).toISOString()
 const at = (weight) => ({ deviceId: 'd', latest: { sentAt: minutesAgo(1), weight } })
 
 describe('estimateDaysRemaining', () => {
-  it('floors LPG / daily usage', () => {
-    expect(estimateDaysRemaining(450, 350)).toBe(1)
+  it('matches the device screen: 500 g lasts 30 days', () => {
+    expect([100, 8, 20, 32, 50, 16, 17, 250, 500, 520].map((g) => estimateDaysRemaining(g))).toEqual([6, 0, 1, 1, 3, 0, 1, 15, 30, 30])
   })
-  it('returns null when usage is zero', () => {
-    expect(estimateDaysRemaining(450, 0)).toBeNull()
+  it('has no estimate without a weight', () => {
+    expect(estimateDaysRemaining(undefined)).toBeNull()
   })
 })
 
@@ -36,7 +36,7 @@ describe('averageDailyUsage', () => {
 
 describe('toCylinderView', () => {
   it("shows the worker's values and the mother's level", () => {
-    expect(toCylinderView(at({ totalKg: 0.045, level: 'low', lpgG: 45, grossG: 265, percent: 9 }), null, NOW)).toMatchObject({
+    expect(toCylinderView(at({ totalKg: 0.045, level: 'low', lpgG: 45, grossG: 265, percent: 9 }), NOW)).toMatchObject({
       lpgG: 45,
       capacityG: 500,
       percent: 9,
@@ -45,24 +45,23 @@ describe('toCylinderView', () => {
     })
   })
   it('leaves out gross, tare and the reading time', () => {
-    const view = toCylinderView(at({ level: 'low', lpgG: 45, grossG: 265, percent: 9 }), null, NOW)
+    const view = toCylinderView(at({ level: 'low', lpgG: 45, grossG: 265, percent: 9 }), NOW)
     expect(view).not.toHaveProperty('grossG')
     expect(view).not.toHaveProperty('tareG')
     expect(view).not.toHaveProperty('lastReadingAt')
   })
   it('leaves weights empty while the cylinder is lifted', () => {
-    const view = toCylinderView(at({ level: 'normal' }), null, NOW)
+    const view = toCylinderView(at({ level: 'normal' }), NOW)
     expect(view).toMatchObject({ lpgG: undefined, status: 'normal', daysRemaining: null })
     expect(formatGrams(view.lpgG)).toBe('—')
   })
   it('is offline with no reading or no known level', () => {
-    expect(toCylinderView({ deviceId: 'd', latest: null }, null, NOW).status).toBe('offline')
-    expect(toCylinderView(at({ totalKg: 0.01 }), null, NOW).status).toBe('offline')
+    expect(toCylinderView({ deviceId: 'd', latest: null }, NOW).status).toBe('offline')
+    expect(toCylinderView(at({ totalKg: 0.01 }), NOW).status).toBe('offline')
   })
-  it('estimates days from the mock usage in grams', () => {
-    expect(toCylinderView(at({ level: 'normal', lpgG: 450 }), { averageDailyUsageG: 350 }, NOW)).toMatchObject({
-      dailyUsageG: 350,
-      daysRemaining: 1,
-    })
+  it('estimates days from the gas left', () => {
+    const view = toCylinderView(at({ level: 'normal', lpgG: 450 }), NOW)
+    expect(view.daysRemaining).toBe(27)
+    expect(view).not.toHaveProperty('dailyUsageG')
   })
 })

@@ -1,4 +1,4 @@
-import { CYLINDER_CAPACITY_G, STALE_READING_MINUTES } from '../config/constants'
+import { CYLINDER_CAPACITY_G, FULL_CYLINDER_DAYS, STALE_READING_MINUTES } from '../config/constants'
 
 // Pure functions only — no React, no I/O — so they work with mock or real data.
 
@@ -9,10 +9,10 @@ export const CYLINDER_STATUS = {
   OFFLINE: 'offline',
 }
 
-/** Days until empty at the given average usage. Returns null if usage is unknown or zero. */
-export function estimateDaysRemaining(lpgG, dailyUsageG) {
-  if (!Number.isFinite(lpgG) || !Number.isFinite(dailyUsageG) || dailyUsageG <= 0) return null
-  return Math.floor(Math.max(0, lpgG) / dailyUsageG)
+/** Days left by the device screen's rule: a full cylinder lasts FULL_CYLINDER_DAYS. Null without a weight. */
+export function estimateDaysRemaining(lpgG) {
+  if (!Number.isFinite(lpgG)) return null
+  return Math.min(FULL_CYLINDER_DAYS, Math.floor((Math.max(0, lpgG) * FULL_CYLINDER_DAYS) / CYLINDER_CAPACITY_G))
 }
 
 export function isReadingStale(timestamp, now = Date.now(), staleMinutes = STALE_READING_MINUTES) {
@@ -27,9 +27,8 @@ export function averageDailyUsage(history) {
   return round(values.reduce((sum, v) => sum + v, 0) / values.length, 1)
 }
 
-export function toCylinderView(device, usage, now = Date.now()) {
+export function toCylinderView(device, now = Date.now()) {
   const { sentAt, weight = {}, gas, tilt } = device.latest ?? {}
-  const dailyUsageG = usage?.averageDailyUsageG
   const known = [CYLINDER_STATUS.NORMAL, CYLINDER_STATUS.LOW, CYLINDER_STATUS.CRITICAL].includes(weight.level)
 
   return {
@@ -37,8 +36,7 @@ export function toCylinderView(device, usage, now = Date.now()) {
     capacityG: CYLINDER_CAPACITY_G,
     percent: weight.percent,
     status: known ? weight.level : CYLINDER_STATUS.OFFLINE,
-    dailyUsageG,
-    daysRemaining: estimateDaysRemaining(weight.lpgG, dailyUsageG),
+    daysRemaining: estimateDaysRemaining(weight.lpgG),
     isStale: isReadingStale(sentAt, now),
     gas,
     tilt,
