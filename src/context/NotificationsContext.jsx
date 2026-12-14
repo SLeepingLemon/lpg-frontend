@@ -1,47 +1,74 @@
-import { useCallback, useMemo } from 'react'
-import { HEADER_POLL_INTERVAL_MS } from '../config/constants'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { bellEvents, isNewer } from '../components/common/eventMeta'
 import { useAuth } from '../hooks/useAuth'
-import { usePolledResource } from '../hooks/usePolledResource'
-import * as notificationService from '../services/notificationService'
+import { useLiveDevice } from '../hooks/useLiveDevice'
+import { watchLatestEvents } from '../services/eventService'
 import { NotificationsContext } from './notificationsContextInstance'
 
-/** In-website notifications for the signed-in user (bell, login summary, profile page). */
+const seenKey = (uid) => `smartlpg.bellSeenAt.${uid}`
+
+function readSeenAt(uid) {
+  try {
+    return localStorage.getItem(seenKey(uid))
+  } catch {
+    return null
+  }
+}
+
+function saveSeenAt(uid, seenAt) {
+  try {
+    localStorage.setItem(seenKey(uid), seenAt)
+  } catch (error) {
+    console.warn('[Smart LPG] Could not save the bell seen time.', error)
+  }
+}
+
 export function NotificationsProvider({ children }) {
   const { user } = useAuth()
   const uid = user?.uid
+  const { device, devices, error: deviceError } = useLiveDevice()
+  const deviceId = device?.deviceId
+  const [events, setEvents] = useState(null)
+  const [error, setError] = useState(null)
+  const [seenAt, setSeenAt] = useState(() => readSeenAt(uid))
+  const [dotSince, setDotSince] = useState(seenAt)
 
-  const fetcher = useCallback(() => notificationService.getNotifications(uid), [uid])
-  const { data, loading, error, refresh, mutate } = usePolledResource(`notifications:${uid}`, fetcher, {
-    pollIntervalMs: HEADER_POLL_INTERVAL_MS,
-    enabled: Boolean(uid),
-  })
+  useEffect(() => {
+    if (!deviceId) return
+    return watchLatestEvents(
+      deviceId,
+      (list) => {
+        setEvents(list)
+        setError(null)
+        if (list.length && readSeenAt(uid) === null) {
+          saveSeenAt(uid, list[0].occurredAt)
+          setSeenAt(list[0].occurredAt)
+          setDotSince(list[0].occurredAt)
+        }
+      },
+      setError,
+    )
+  }, [deviceId, uid])
 
-  const markRead = useCallback(
-    async (id) => {
-      mutate((list) => list?.map((n) => (n.id === id ? { ...n, read: true } : n)))
-      await notificationService.markNotificationRead(uid, id).catch(refresh)
-    },
-    [uid, mutate, refresh],
-  )
-
-  const markAllRead = useCallback(async () => {
-    mutate((list) => list?.map((n) => ({ ...n, read: true })))
-    await notificationService.markAllNotificationsRead(uid).catch(refresh)
-  }, [uid, mutate, refresh])
+  const newest = events?.[0]?.occurredAt
+  const markSeen = useCallback(() => {
+    setDotSince(seenAt)
+    if (!newest) return
+    setSeenAt(newest)
+    saveSeenAt(uid, newest)
+  }, [seenAt, newest, uid])
 
   const value = useMemo(() => {
-    const notifications = data ?? []
+    const notifications = bellEvents(events ?? [])
     return {
       notifications,
-      unreadCount: notifications.filter((n) => !n.read).length,
-      loaded: data !== null,
-      loading,
-      error,
-      refresh,
-      markRead,
-      markAllRead,
+      newCount: notifications.filter((event) => isNewer(event, seenAt)).length,
+      isNew: (event) => isNewer(event, dotSince),
+      loaded: events !== null || devices?.length === 0,
+      error: error ?? deviceError,
+      markSeen,
     }
-  }, [data, loading, error, refresh, markRead, markAllRead])
+  }, [events, seenAt, dotSince, devices, error, deviceError, markSeen])
 
   return <NotificationsContext.Provider value={value}>{children}</NotificationsContext.Provider>
 }

@@ -1,26 +1,16 @@
-import { buildAlarmHistory, buildUsageHistory } from '../mocks/lpgMockData'
+import { buildUsageHistory } from '../mocks/lpgMockData'
 // import { apiClient } from './apiClient'   // ← uncomment when the Express API is ready
 
 /**
- * Alarm and usage data for the UI. They still return mock data after a short
- * delay; the live cylinder snapshot comes from LiveDeviceContext.
- * Replace each body with the call shown in its TODO(backend) comment — the
- * return shapes must stay the same.
+ * Usage data for the UI. It still returns mock data after a short delay;
+ * the live cylinder snapshot comes from LiveDeviceContext.
+ * Replace the body with the call shown in its TODO(backend) comment — the
+ * return shape must stay the same.
  */
 
 const MOCK_DELAY_MS = 450
 
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
-
-/**
- * Alarm / detection history, newest first.
- * @returns {Promise<Array<{id, type, severity, message, timestamp, acknowledged}>>}
- */
-export async function getAlarmHistory() {
-  // TODO(backend): return apiClient.get(`/api/cylinders/${cylinderId}/alarms?limit=20`)
-  await delay(MOCK_DELAY_MS)
-  return buildAlarmHistory().sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))
-}
 
 /**
  * Grams of LPG used per day for the last `days` full days, oldest first.
@@ -31,5 +21,3 @@ export async function getUsageHistory(days = 30) {
   await delay(MOCK_DELAY_MS)
   return buildUsageHistory(days)
 }
-
-// TODO(backend): acknowledgeAlarm(alarmId) → apiClient.patch(`/api/alarms/${alarmId}`, { acknowledged: true })

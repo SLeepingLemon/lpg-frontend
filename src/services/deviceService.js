@@ -2,7 +2,7 @@ import { collection, onSnapshot, query, where } from 'firebase/firestore'
 import { db } from '../config/firebase'
 import { sortDevices } from '../utils/devices'
 
-const toIso = (timestamp) => timestamp?.toDate().toISOString()
+export const toIso = (timestamp) => timestamp?.toDate().toISOString()
 
 function toDevice(deviceId, { name, latest }) {
   return {

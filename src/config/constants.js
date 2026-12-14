@@ -21,12 +21,12 @@ export const STALE_READING_MINUTES = EXPECTED_PUBLISH_INTERVAL_MINUTES * 2
 /** Background refresh interval for dashboard data (ms). 0 disables polling. */
 export const DASHBOARD_POLL_INTERVAL_MS = 30_000
 
-/** Background refresh for the header's device health + notifications (ms). */
-export const HEADER_POLL_INTERVAL_MS = 30_000
-
 /** Days of usage history loaded for the chart (the largest range option). */
 export const USAGE_HISTORY_DAYS = 30
 export const USAGE_RANGE_OPTIONS = [7, 14, 30]
+
+export const BELL_EVENTS_LIMIT = 50
+export const HISTORY_PAGE_SIZE = 20
 
 /** Profile photo is resized to this square size (px) before saving. */
 export const AVATAR_SIZE_PX = 256

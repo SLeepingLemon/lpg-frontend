@@ -15,17 +15,17 @@ import SectionNav from './SectionNav'
  */
 function LoginSummary({ onView, hidden }) {
   const { consumeJustSignedIn } = useAuth()
-  const { loaded, unreadCount } = useNotifications()
+  const { loaded, newCount, markSeen } = useNotifications()
   const [summary, setSummary] = useState(null)
 
   useEffect(() => {
     if (!loaded) return
-    if (consumeJustSignedIn() && unreadCount > 0) {
+    if (consumeJustSignedIn() && newCount > 0) {
       // One-off reaction to the first load after sign-in, not derived state.
       // oxlint-disable-next-line react/set-state-in-effect
-      setSummary(unreadCount)
+      setSummary(newCount)
     }
-  }, [loaded, unreadCount, consumeJustSignedIn])
+  }, [loaded, newCount, consumeJustSignedIn])
 
   const close = useCallback(() => setSummary(null), [])
   if (!summary || hidden) return null
@@ -39,6 +39,7 @@ function LoginSummary({ onView, hidden }) {
         label: 'View notifications',
         onClick: () => {
           close()
+          markSeen()
           onView()
         },
       }}
