@@ -7,6 +7,7 @@ export const CYLINDER_STATUS = {
   LOW: 'low',
   CRITICAL: 'critical',
   OFFLINE: 'offline',
+  NONE: 'none',
 }
 
 /** Days left by the device screen's rule: a full cylinder lasts FULL_CYLINDER_DAYS. Null without a weight. */
@@ -35,7 +36,7 @@ export function toCylinderView(device, now = Date.now()) {
     lpgG: weight.lpgG,
     capacityG: CYLINDER_CAPACITY_G,
     percent: weight.percent,
-    status: known ? weight.level : CYLINDER_STATUS.OFFLINE,
+    status: known ? weight.level : device.latest ? CYLINDER_STATUS.NONE : CYLINDER_STATUS.OFFLINE,
     daysRemaining: estimateDaysRemaining(weight.lpgG),
     isStale: isReadingStale(sentAt, now),
     gas,

@@ -1,4 +1,4 @@
-import { CircleCheck, Info, OctagonAlert, TriangleAlert, WifiOff } from 'lucide-react'
+import { CircleCheck, CircleOff, Info, OctagonAlert, TriangleAlert, WifiOff } from 'lucide-react'
 import { CYLINDER_STATUS } from '../../utils/lpgCalculations'
 
 // Status colours are semantic (green/amber/red/grey) and deliberately distinct
@@ -33,6 +33,14 @@ export const CYLINDER_STATUS_META = {
     label: 'Offline',
     description: 'No recent reading from the device. Check power and Wi-Fi.',
     icon: WifiOff,
+    badge: 'bg-slate-100 text-slate-700 ring-slate-400/40',
+    tone: 'text-slate-600',
+    bar: 'bg-slate-400',
+  },
+  [CYLINDER_STATUS.NONE]: {
+    label: 'No cylinder',
+    description: 'Put the cylinder back on the scale.',
+    icon: CircleOff,
     badge: 'bg-slate-100 text-slate-700 ring-slate-400/40',
     tone: 'text-slate-600',
     bar: 'bg-slate-400',

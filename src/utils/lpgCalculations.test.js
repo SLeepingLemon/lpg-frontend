@@ -50,14 +50,13 @@ describe('toCylinderView', () => {
     expect(view).not.toHaveProperty('tareG')
     expect(view).not.toHaveProperty('lastReadingAt')
   })
-  it('leaves weights empty while the cylinder is lifted', () => {
-    const view = toCylinderView(at({ level: 'normal' }), NOW)
-    expect(view).toMatchObject({ lpgG: undefined, status: 'normal', daysRemaining: null })
+  it('reads a reading without a weight as no cylinder', () => {
+    const view = toCylinderView(at(undefined), NOW)
+    expect(view).toMatchObject({ lpgG: undefined, status: 'none', daysRemaining: null })
     expect(formatGrams(view.lpgG)).toBe('—')
   })
-  it('is offline with no reading or no known level', () => {
+  it('is offline with no reading', () => {
     expect(toCylinderView({ deviceId: 'd', latest: null }, NOW).status).toBe('offline')
-    expect(toCylinderView(at({ totalKg: 0.01 }), NOW).status).toBe('offline')
   })
   it('estimates days from the gas left', () => {
     const view = toCylinderView(at({ level: 'normal', lpgG: 450 }), NOW)
